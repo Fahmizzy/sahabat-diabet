@@ -1,5 +1,5 @@
 // src/components/GlucoseChart.jsx
-// Grafik tren kadar gula darah pasien menggunakan Recharts
+// Komponen murni (props-only) grafik tren kadar gula darah pasien menggunakan Recharts
 import { useState, useMemo } from 'react'
 import {
   ResponsiveContainer,
@@ -11,9 +11,9 @@ import {
   Tooltip,
   ReferenceLine,
 } from 'recharts'
-import { useGlucose, formatDateTimeIndonesian } from '../hooks/useGlucose'
+import { formatDateTimeIndonesian } from '../hooks/useGlucose'
 
-// Komponen kustom penanda titik grafik dengan perbedaan bentuk dan warna
+// Penanda titik grafik dengan perbedaan bentuk dan warna
 const renderCustomDot = (props) => {
   const { cx, cy, payload } = props
   if (cx == null || cy == null || !payload) return null
@@ -50,13 +50,13 @@ const renderCustomDot = (props) => {
     )
   }
 
-  // 3. Kategori Normal / Target: Simbol LINGKARAN warna hijau
+  // 3. Kategori Normal: Simbol LINGKARAN warna hijau emerald
   return (
     <circle
       key={`dot-${payload.id || cx}`}
       cx={cx}
       cy={cy}
-      r={6}
+      r={5}
       fill="#10b981"
       stroke="#ffffff"
       strokeWidth={2}
@@ -64,8 +64,8 @@ const renderCustomDot = (props) => {
   )
 }
 
-// Tooltip kustom dengan format tanggal dan label kategori resmi
-function CustomChartTooltip({ active, payload }) {
+// Tooltip kustom saat titik grafik disentuh/diarahkan
+const CustomTooltip = ({ active, payload }) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload
     return (
@@ -94,15 +94,13 @@ function CustomChartTooltip({ active, payload }) {
   return null
 }
 
-function GlucoseChart() {
-  const { filteredLogs, referenceRanges, getCategoryMeta } = useGlucose()
-
+function GlucoseChart({ logs = [], referenceRanges = [], loading = false }) {
   // Tab jenis pemeriksaan: 'preprandial' atau 'postprandial'
   const [activeTab, setActiveTab] = useState('preprandial')
 
   // Ambil batas garis referensi target normal dari database (purpose='control_target')
   const { lowerTarget, upperTarget } = useMemo(() => {
-    const normalRef = referenceRanges.find(
+    const normalRef = (referenceRanges || []).find(
       (r) =>
         r.purpose === 'control_target' &&
         r.test_type === activeTab &&
@@ -112,9 +110,6 @@ function GlucoseChart() {
     if (normalRef) {
       const minVal = Number(normalRef.min_value)
       const maxVal = Number(normalRef.max_value)
-      // Batas atas sesuai pedoman:
-      // - preprandial: max_value - 1 (130)
-      // - postprandial: max_value (180)
       const upper = activeTab === 'preprandial' ? maxVal - 1 : maxVal
       return { lowerTarget: minVal, upperTarget: upper }
     }
@@ -127,43 +122,41 @@ function GlucoseChart() {
 
   // Data grafik: disaring berdasarkan tab, diurutkan MENAIK menurut waktu (measured_at ASC)
   const chartData = useMemo(() => {
-    const filtered = filteredLogs.filter((item) => item.test_type === activeTab)
+    const filtered = (logs || []).filter((item) => item.test_type === activeTab)
 
-    // Urutkan ascending berdasarkan tanggal
     return [...filtered]
-      .sort((a, b) => new Date(a.measured_at).getTime() - new Date(b.measured_at).getTime())
+      .sort((a, b) => new Date(a.measured_at) - new Date(b.measured_at))
       .map((item) => {
-        const d = new Date(item.measured_at)
-        const dateShort = d.toLocaleString('id-ID', {
-          day: 'numeric',
-          month: 'short',
-        })
-        const timeShort = d.toLocaleString('id-ID', {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-
-        const meta = getCategoryMeta(item.test_type, item.category)
+        // Temukan label rujukan
+        const matched = (referenceRanges || []).find(
+          (r) =>
+            r.purpose === 'control_target' &&
+            r.test_type === item.test_type &&
+            r.category === item.category
+        )
 
         return {
           ...item,
-          timeLabel: `${dateShort} ${timeShort}`,
-          categoryLabel: meta.label,
+          categoryLabel: matched?.label || item.category,
+          dateLabel: new Date(item.measured_at).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'short',
+          }),
         }
       })
-  }, [filteredLogs, activeTab, getCategoryMeta])
+  }, [logs, activeTab, referenceRanges])
 
   return (
     <div className="w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Grafik Tren Glukosa</h2>
+          <h2 className="text-xl font-bold text-slate-900">Grafik Tren Gula Darah</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Garis putus-putus hijau menunjukkan rentang target kendali
+            Target kendali dibaca otomatis dari pedoman resmi (PERKENI)
           </p>
         </div>
 
-        {/* Tab Pemilihan Jenis Pemeriksaan */}
+        {/* Tab Pemisah: Sebelum vs Setelah Makan */}
         <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start sm:self-auto">
           <button
             type="button"
@@ -174,7 +167,7 @@ function GlucoseChart() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Sebelum Makan
+            Sebelum Makan (Puasa)
           </button>
           <button
             type="button"
@@ -185,109 +178,113 @@ function GlucoseChart() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Setelah Makan
+            1–2 Jam Setelah Makan
           </button>
         </div>
       </div>
 
-      {/* Legenda Bentuk & Warna */}
-      <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600 mb-4 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-        <span className="font-semibold text-slate-700">Keterangan Titik:</span>
-        <span className="inline-flex items-center gap-1.5 text-amber-800">
-          <span className="w-2.5 h-2.5 bg-amber-500 inline-block" /> Kotak: Rendah
+      {/* Target Angka Sesuai Tab */}
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <span className="font-semibold text-slate-700">Target Normal:</span>
+        <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg font-medium">
+          {lowerTarget} – {upperTarget} mg/dL
         </span>
-        <span className="inline-flex items-center gap-1.5 text-emerald-800">
-          <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full inline-block" /> Lingkaran: Dalam Target
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-rose-800">
-          <span className="text-[11px] text-rose-500">▲</span> Segitiga: Di Atas Target
+        <span className="text-slate-500 text-xs">
+          (Batas bawah: {lowerTarget}, Batas atas: {upperTarget})
         </span>
       </div>
 
-      {chartData.length === 0 ? (
-        <div className="py-12 text-center text-slate-500">
-          <p className="text-base font-medium text-slate-700">
+      {/* Container Grafik Responsif */}
+      {loading ? (
+        <div className="py-16 text-center text-slate-400 text-sm">
+          Memuat grafik tren...
+        </div>
+      ) : chartData.length === 0 ? (
+        <div className="py-16 text-center bg-slate-50 border border-dashed border-slate-200 rounded-xl space-y-2">
+          <p className="text-sm font-medium text-slate-600">
             Belum ada catatan untuk{' '}
-            {activeTab === 'preprandial' ? 'Sebelum Makan' : 'Setelah Makan'}
+            {activeTab === 'preprandial' ? 'Sebelum Makan' : 'Setelah Makan'}.
           </p>
-          <p className="text-sm text-slate-400 mt-1">
-            Data grafik akan muncul otomatis setelah Anda mencatat hasil pemeriksaan.
+          <p className="text-xs text-slate-400">
+            Catatan pemeriksaan akan ditampilkan sebagai titik tren di sini.
           </p>
         </div>
       ) : (
-        /* Pembungkus grafik dengan overflow-x-auto agar responsif pada layar kecil (360px) */
-        <div className="w-full overflow-x-auto -mx-2 px-2 pb-2">
-          <div className="min-w-[320px] h-64 sm:h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={chartData}
-                margin={{ top: 20, right: 20, left: -10, bottom: 25 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis
-                  dataKey="timeLabel"
-                  stroke="#94a3b8"
-                  fontSize={11}
-                  tickLine={false}
-                  angle={-25}
-                  textAnchor="end"
-                  height={45}
-                />
-                <YAxis
-                  stroke="#94a3b8"
-                  fontSize={11}
-                  tickLine={false}
-                  domain={[
-                    (dataMin) => Math.max(0, Math.floor(dataMin / 20) * 20 - 20),
-                    (dataMax) => Math.ceil(dataMax / 20) * 20 + 20,
-                  ]}
-                />
-                <Tooltip content={<CustomChartTooltip />} />
+        <div className="w-full h-64 sm:h-80 -ml-2 sm:ml-0 overflow-hidden">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={chartData}
+              margin={{ top: 20, right: 15, left: -15, bottom: 20 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <XAxis
+                dataKey="dateLabel"
+                stroke="#64748b"
+                tick={{ fontSize: 11 }}
+                interval="preserveStartEnd"
+              />
+              <YAxis
+                domain={['auto', 'auto']}
+                stroke="#64748b"
+                tick={{ fontSize: 11 }}
+                unit=" "
+              />
+              <Tooltip content={<CustomTooltip />} />
 
-                {/* Garis Batas Bawah Target Normal */}
-                <ReferenceLine
-                  y={lowerTarget}
-                  stroke="#10b981"
-                  strokeDasharray="4 4"
-                  strokeWidth={1.5}
-                  label={{
-                    value: `Batas bawah target (${lowerTarget})`,
-                    position: 'insideBottomRight',
-                    fill: '#059669',
-                    fontSize: 10,
-                    fontWeight: 600,
-                  }}
-                />
+              {/* Garis Batas Bawah Target Normal */}
+              <ReferenceLine
+                y={lowerTarget}
+                stroke="#059669"
+                strokeDasharray="4 4"
+                label={{
+                  value: `Bawah (${lowerTarget})`,
+                  position: 'insideBottomLeft',
+                  fill: '#059669',
+                  fontSize: 10,
+                }}
+              />
 
-                {/* Garis Batas Atas Target Normal */}
-                <ReferenceLine
-                  y={upperTarget}
-                  stroke="#10b981"
-                  strokeDasharray="4 4"
-                  strokeWidth={1.5}
-                  label={{
-                    value: `Batas atas target (${upperTarget})`,
-                    position: 'insideTopRight',
-                    fill: '#059669',
-                    fontSize: 10,
-                    fontWeight: 600,
-                  }}
-                />
+              {/* Garis Batas Atas Target Normal */}
+              <ReferenceLine
+                y={upperTarget}
+                stroke="#059669"
+                strokeDasharray="4 4"
+                label={{
+                  value: `Atas (${upperTarget})`,
+                  position: 'insideTopLeft',
+                  fill: '#059669',
+                  fontSize: 10,
+                }}
+              />
 
-                {/* Garis Nilai Glukosa */}
-                <Line
-                  type="monotone"
-                  dataKey="value_mgdl"
-                  stroke="#0284c7"
-                  strokeWidth={2.5}
-                  dot={renderCustomDot}
-                  activeDot={{ r: 8, strokeWidth: 2, stroke: '#ffffff' }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+              <Line
+                type="monotone"
+                dataKey="value_mgdl"
+                stroke="#047857"
+                strokeWidth={2.5}
+                dot={renderCustomDot}
+                activeDot={{ r: 7 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
       )}
+
+      {/* Legenda Bentuk & Warna */}
+      <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+        <div className="flex items-center gap-1.5">
+          <span className="inline-block w-3 h-3 bg-amber-500 rounded-xs" />
+          <span>Rendah (Kotak Kuning/Oranye)</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="inline-block w-3 h-3 bg-emerald-500 rounded-full" />
+          <span>Target Normal (Lingkaran Hijau)</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="inline-block w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-b-[10px] border-b-red-500" />
+          <span>Tinggi (Segitiga Merah)</span>
+        </div>
+      </div>
     </div>
   )
 }

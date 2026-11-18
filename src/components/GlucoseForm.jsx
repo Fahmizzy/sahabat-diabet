@@ -1,6 +1,7 @@
 // src/components/GlucoseForm.jsx
 // Form pencatatan kadar gula darah mandiri pasien
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useGlucose, getLocalDatetimeInputValue } from '../hooks/useGlucose'
 import CategoryBadge from './CategoryBadge'
 
@@ -126,10 +127,18 @@ function GlucoseForm() {
           </div>
 
           {/* Peringatan khusus jika gula darah rendah (hipoglikemia) */}
-          {/* TODO: Konsultasikan pesan peringatan dan instruksi medis hipoglikemia bersama pembimbing saat integrasi kontak darurat di Tugas 6 */}
+          {/* Menautkan ke kontak darurat, tetap tanpa instruksi medis mandiri */}
           {savedResult.category === 'low' && (
-            <div className="mt-3 p-3.5 bg-amber-50 border border-amber-300 rounded-xl text-amber-900 text-sm sm:text-base font-medium">
-              ⚠️ <strong>Peringatan:</strong> Gula darah Anda rendah. Segera hubungi perawat atau kontak darurat.
+            <div className="mt-3 p-4 bg-amber-50 border border-amber-300 rounded-xl text-amber-900 space-y-2">
+              <p className="text-sm sm:text-base font-medium">
+                ⚠️ <strong>Peringatan:</strong> Gula darah Anda rendah. Segera hubungi perawat atau kontak darurat.
+              </p>
+              <Link
+                to="/darurat"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-xl transition duration-150 shadow-sm"
+              >
+                Buka Kontak Darurat →
+              </Link>
             </div>
           )}
 

@@ -1,12 +1,23 @@
 // src/pages/GlucosePage.jsx
 // Halaman utama pencatatan dan riwayat gula darah pasien (/gula-darah)
 import { Link } from 'react-router-dom'
+import { useGlucose } from '../hooks/useGlucose'
 import GlucoseForm from '../components/GlucoseForm'
 import GlucoseChart from '../components/GlucoseChart'
 import GlucoseHistory from '../components/GlucoseHistory'
 import BottomNavbar from '../components/BottomNavbar'
 
 function GlucosePage() {
+  const {
+    filteredLogs,
+    referenceRanges,
+    loadingLogs,
+    logsError,
+    dateFilter,
+    setDateFilter,
+    deleteLog,
+  } = useGlucose()
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between pb-24">
       <main className="w-full max-w-xl mx-auto px-4 pt-6 space-y-6">
@@ -34,14 +45,27 @@ function GlucosePage() {
           <GlucoseForm />
         </section>
 
-        {/* 2. Grafik Tren Glukosa */}
+        {/* 2. Grafik Tren Glukosa (Komponen Murni menerima props) */}
         <section aria-labelledby="chart-section">
-          <GlucoseChart />
+          <GlucoseChart
+            logs={filteredLogs}
+            referenceRanges={referenceRanges}
+            loading={loadingLogs}
+          />
         </section>
 
-        {/* 3. Daftar Riwayat Pemeriksaan */}
+        {/* 3. Daftar Riwayat Pemeriksaan (Komponen Murni menerima props) */}
         <section aria-labelledby="history-section">
-          <GlucoseHistory />
+          <GlucoseHistory
+            logs={filteredLogs}
+            loading={loadingLogs}
+            error={logsError}
+            referenceRanges={referenceRanges}
+            dateFilter={dateFilter}
+            onDateFilterChange={setDateFilter}
+            onDelete={deleteLog}
+            readOnly={false}
+          />
         </section>
       </main>
 

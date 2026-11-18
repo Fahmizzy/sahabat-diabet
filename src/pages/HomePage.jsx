@@ -3,13 +3,17 @@
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useGlucose, formatDateTimeIndonesian } from '../hooks/useGlucose'
+import { usePatientNurseNotes } from '../hooks/useNurseNotes'
 import CategoryBadge from '../components/CategoryBadge'
 import BottomNavbar from '../components/BottomNavbar'
 
 function HomePage() {
-  const { profile, signOut } = useAuth()
+  const { profile, user, signOut } = useAuth()
   const { lastLog, loadingLogs, getCategoryMeta } = useGlucose()
   const navigate = useNavigate()
+
+  // Ambil catatan dari perawat untuk tampilan beranda (maksimal 3 terbaru)
+  const { notes: nurseNotes, loading: loadingNotes } = usePatientNurseNotes(user?.id)
 
   // Nama pasien dari profil (fallback ke sapaan umum jika kosong)
   const patientName = profile?.full_name?.trim() || 'Pasien'
@@ -120,6 +124,39 @@ function HomePage() {
             >
               + Catat Gula Darah Baru
             </Link>
+          )}
+        </div>
+
+        {/* Catatan dari Perawat (terbaru 3, hanya baca, teks biasa) */}
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-slate-900 mb-3">
+            Catatan dari Perawat
+          </h2>
+
+          {loadingNotes ? (
+            <div className="py-6 text-center text-slate-400 text-sm">
+              Memuat catatan...
+            </div>
+          ) : nurseNotes.length === 0 ? (
+            <div className="py-5 text-center bg-slate-50 border border-dashed border-slate-200 rounded-xl text-sm text-slate-500">
+              Belum ada catatan tindak lanjut dari perawat Anda.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {nurseNotes.map((item) => (
+                <div
+                  key={item.id}
+                  className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl"
+                >
+                  <p className="text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed">
+                    {item.note}
+                  </p>
+                  <span className="block mt-2 text-[11px] text-slate-400">
+                    {formatDateTimeIndonesian(item.created_at)}
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </main>
