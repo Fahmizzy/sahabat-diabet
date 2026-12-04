@@ -49,7 +49,7 @@ function HomePage() {
           </div>
 
           <p className="text-sm text-slate-600 mt-4 leading-relaxed">
-            Selamat datang di SahabatDiabet. Pantau kestabilan gula darah Anda untuk mendukung proses penyembuhan luka.
+            Selamat datang di SahabatDiabet. Pantau gula darah Anda secara rutin.
           </p>
         </div>
 

@@ -62,7 +62,7 @@ export function usePatientDetail(patientId) {
       // 3. Ambil data klinis (patient_details) jika profil ditemukan
       const { data: detailsData } = await supabase
         .from('patient_details')
-        .select('birth_date, diabetes_type, wound_location, notes')
+        .select('birth_date, diabetes_type, notes')
         .eq('patient_id', patientId)
         .maybeSingle()
 

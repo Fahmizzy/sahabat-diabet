@@ -44,7 +44,6 @@ Informasi klinis tambahan untuk pasien.
 | patient_id | uuid (PK, FK profiles) | |
 | birth_date | date | Tanggal lahir pasien |
 | diabetes_type | text | Tipe diabetes (mis. Tipe 2) |
-| wound_location | text | Lokasi luka ulkus |
 | notes | text | Catatan riwayat medis singkat |
 | created_at | timestamptz | default now() |
 
@@ -112,28 +111,13 @@ Jadwal pengobatan pasien (hanya dapat dibuat dan diubah oleh perawat yang dituga
 
 ---
 
-### wound_care_schedules
-Jadwal perawatan luka ulkus (hanya dapat dibuat dan diubah oleh perawat yang ditugaskan).
-| Kolom | Tipe | Keterangan |
-|---|---|---|
-| id | uuid (PK) | default gen_random_uuid() |
-| patient_id | uuid (FK profiles) | Pasien pemilik jadwal |
-| type | text | `dressing` / `checkup` / `control` |
-| title | text | Judul instruksi perawatan |
-| scheduled_at | timestamptz | Waktu pelaksanaan |
-| recurrence | text | `none` / `daily` / `every_2_days` / `weekly` |
-| created_by | uuid (FK profiles) | ID perawat pembuat jadwal |
-| created_at | timestamptz | default now() |
-
----
-
 ### schedule_logs
-Catatan pelaksanaan jadwal obat atau perawatan luka.
+Catatan pelaksanaan jadwal minum obat.
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid (PK) | default gen_random_uuid() |
 | patient_id | uuid (FK profiles) | Pasien pemilik jadwal |
-| schedule_type | text | `medication` / `wound_care` |
+| schedule_type | text | `medication` |
 | schedule_id | uuid | ID jadwal yang bersangkutan |
 | due_at | timestamptz | Waktu yang dijadwalkan |
 | done_at | timestamptz | Waktu saat pasien menandai selesai (null jika belum) |
@@ -143,7 +127,7 @@ Catatan pelaksanaan jadwal obat atau perawatan luka.
 ---
 
 ### education_articles
-Artikel edukasi kesehatan dan ulkus diabetik.
+Artikel edukasi kesehatan diabetes melitus.
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid (PK) | default gen_random_uuid() |
@@ -201,7 +185,6 @@ Semua tabel wajib mengaktifkan Row Level Security (`ENABLE ROW LEVEL SECURITY`) 
 | `glucose_reference_ranges` | SELECT seluruh baris | SELECT seluruh baris | Ditolak |
 | `glucose_logs` | SELECT, INSERT, UPDATE, DELETE miliknya | SELECT pasien yang ditugaskan | Ditolak |
 | `medication_schedules` | SELECT miliknya | SELECT, INSERT (created_by=uid), UPDATE, DELETE | Ditolak |
-| `wound_care_schedules` | SELECT miliknya | SELECT, INSERT (created_by=uid), UPDATE, DELETE | Ditolak |
 | `schedule_logs` | SELECT, INSERT, UPDATE miliknya (tanpa DELETE) | SELECT pasien yang ditugaskan | Ditolak |
 | `education_articles` | SELECT baris `published = true` | SELECT semua, INSERT, UPDATE, DELETE | Ditolak |
 | `emergency_contacts` | SELECT (kontak umum + miliknya) | CRUD kontak umum (role nurse) & kontak pasien binaan (tidak bisa baca kontak pasien lain) | Ditolak |

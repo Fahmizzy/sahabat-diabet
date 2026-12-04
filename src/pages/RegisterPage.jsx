@@ -113,7 +113,7 @@ function RegisterPage() {
             Daftar Pasien Baru
           </h1>
           <p className="text-base text-slate-500 mt-1">
-            SahabatDiabet — Pendamping Perawatan Ulkus
+            SahabatDiabet — Self-Monitoring Diabetes Melitus
           </p>
         </div>
 

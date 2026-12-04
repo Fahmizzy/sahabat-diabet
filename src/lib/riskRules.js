@@ -12,7 +12,7 @@ export const RISK_LEVELS = {
 // TODO: Ambang batas waktu (3 hari), kriteria hipoglikemia ('low'), dan kriteria
 // hiperglikemia berulang (2 dari 3 'high') adalah aturan awal sistem dan harus
 // disepakati bersama dosen pembimbing serta dirujuk ke pedoman klinis resmi (PERKENI / ADA).
-// TODO: Aturan keterlambatan jadwal minum obat dan perawatan luka akan ditambahkan pada Tugas 7.
+// TODO: Aturan keterlambatan jadwal minum obat akan ditambahkan pada Tugas 7.
 
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000
 

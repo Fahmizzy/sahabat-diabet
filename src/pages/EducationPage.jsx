@@ -51,7 +51,7 @@ function EducationPage() {
             Edukasi Kesehatan
           </h1>
           <p className="text-xs text-slate-600 mt-0.5">
-            Panduan mandiri perawatan luka dan diabetes di rumah
+            Panduan mandiri pemantauan dan pengelolaan diabetes melitus
           </p>
         </div>
       </header>

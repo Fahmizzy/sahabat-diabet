@@ -46,10 +46,10 @@ Tandai `[x]` setelah selesai dan sudah saya uji. Commit ke Git setiap tugas sele
 - Uji: perawat hanya melihat pasien yang ditugaskan.
 
 ## Tugas 7 — Jadwal dan pengingat (F2, tahap 1)
-- [ ] Perawat/pasien menambah jadwal obat dan perawatan luka
-- [ ] Daftar jadwal hari ini + tombol "Sudah" + status terlambat
-- [ ] Ringkasan jadwal di Beranda
-- Uji: jadwal lewat waktu tampil "terlambat".
+- [ ] Perawat/pasien menambah jadwal minum obat
+- [ ] Daftar jadwal obat hari ini + tombol "Sudah" + status terlambat
+- [ ] Ringkasan jadwal obat di Beranda
+- Uji: jadwal obat lewat waktu tampil "terlambat".
 
 ## Tugas 8 — Deploy
 - [ ] `public/_redirects` untuk SPA
@@ -71,3 +71,4 @@ Tandai `[x]` setelah selesai dan sudah saya uji. Commit ke Git setiap tugas sele
 - Tugas 3: tombol Keluar di semua halaman (HomePage, PerawatDashboardPage, UnsupportedRolePage, ProtectedRoute) diperbaiki saat uji manual agar navigasi ke /login berjalan setelah signOut. LoginPage: navigate('/') setelah login dihapus karena redirect ditangani oleh useAuth melalui kondisi profil di komponen.
 - Tugas 4: Kategori gula darah dihitung trigger database, frontend tidak mengirim category. Baris rujukan batas rendah (<70) masih PLACEHOLDER: verifikasi ke pedoman. Pesan untuk kategori rendah belum berisi saran penanganan: TODO konsultasi pembimbing. Data uji (log gula darah) harus dihapus sebelum penggunaan sungguhan.
 - Tugas 5: Konten artikel edukasi masih contoh dan WAJIB diganti materi terverifikasi (perawat/pembimbing) lengkap dengan sumber sebelum diuji ke pengguna sungguhan. Gambar markdown dinonaktifkan sengaja (cegah pelacakan). Pengelolaan artikel oleh perawat belum dibuat.
+- Perubahan Lingkup (2026-12-04): Aplikasi diubah dari homecare ulkus diabetik menjadi self-monitoring diabetes melitus dengan pendampingan perawat. Tabel `wound_care_schedules`, kolom `patient_details.wound_location` (termasuk tampilan lokasi luka pada Detail Pasien di Tugas 6), serta 2 artikel perawatan/infeksi luka dihapus; `schedule_logs.schedule_type` dibatasi ke `'medication'`; Tugas 7 difokuskan hanya pada jadwal minum obat. TODO: konten edukasi dan detail klinis tanda bahaya hipoglikemia/hiperglikemia serta kapan ke fasilitas kesehatan menunggu pedoman terverifikasi dari pembimbing.

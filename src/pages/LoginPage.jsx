@@ -49,7 +49,7 @@ function LoginPage() {
             Masuk ke Akun
           </h1>
           <p className="text-base text-slate-500 mt-1">
-            SahabatDiabet — Homecare Ulkus Diabetik
+            SahabatDiabet — Self-Monitoring Diabetes Melitus
           </p>
         </div>
 

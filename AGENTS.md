@@ -1,8 +1,8 @@
-# AGENTS.md — Aturan Proyek Homecare Ulkus Diabetik
+# AGENTS.md — Aturan Proyek Self-Monitoring Diabetes Melitus
 
 ## Konteks
-Aplikasi web homecare untuk pasien ulkus diabetik (project nursing care / skripsi).
-Fitur: pencatatan gula darah, pengingat obat & perawatan luka, edukasi kesehatan, deteksi dini & kontak darurat.
+Aplikasi web *self-monitoring* diabetes melitus dengan pendampingan perawat (project nursing care / skripsi).
+Fitur: pencatatan gula darah, pengingat obat, edukasi kesehatan, deteksi dini tanda bahaya & kontak darurat.
 Dokumen lengkap ada di folder `docs/`. **Baca dokumen terkait sebelum mengerjakan tugas apa pun.**
 
 ## Stack (jangan diganti tanpa persetujuan saya)

@@ -147,18 +147,12 @@ function PatientDetailPage() {
                   </span>
                 </div>
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                  <span className="text-xs text-slate-500 block">Lokasi Luka Ulkus</span>
-                  <span className="font-semibold text-slate-800">
-                    {details.wound_location || '-'}
-                  </span>
-                </div>
-                <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
                   <span className="text-xs text-slate-500 block">Tanggal Lahir</span>
                   <span className="font-semibold text-slate-800">
                     {details.birth_date || '-'}
                   </span>
                 </div>
-                <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 sm:col-span-2">
                   <span className="text-xs text-slate-500 block">Catatan Medis</span>
                   <span className="font-semibold text-slate-800">
                     {details.notes || '-'}

@@ -29,7 +29,7 @@ function NursePatientsPage() {
               Daftar Pasien Binaan
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Seluruh pasien ulkus diabetik yang ditugaskan kepada Anda
+              Seluruh pasien diabetes melitus yang ditugaskan kepada Anda
             </p>
           </div>
 

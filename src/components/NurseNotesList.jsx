@@ -79,7 +79,7 @@ function NurseNotesList({
             disabled={submitting}
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
-            placeholder="Tuliskan anjuran perawatan luka, evaluasi gula darah, atau pesan penting untuk pasien..."
+            placeholder="Tuliskan evaluasi gula darah atau pesan penting untuk pasien..."
             className="w-full p-3 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-slate-100"
           />
 

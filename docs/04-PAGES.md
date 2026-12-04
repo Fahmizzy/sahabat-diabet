@@ -16,7 +16,7 @@
 | `/` | Beranda | Sapaan, gula darah terakhir + kategori, jadwal hari ini, tombol darurat |
 | `/gula-darah` | Catat & Riwayat | Form input, daftar riwayat, grafik tren, filter tanggal |
 | `/gula-darah/nilai-normal` | Tabel Nilai Normal | Tabel rujukan dari database + sumber |
-| `/jadwal` | Jadwal | Tab Obat / Perawatan Luka; tombol "Sudah"; penanda terlambat |
+| `/jadwal` | Jadwal | Daftar jadwal minum obat; tombol "Sudah"; penanda terlambat |
 | `/edukasi` | Daftar Edukasi | Kategori, pencarian, kartu artikel/video |
 | `/edukasi/:id` | Detail Edukasi | Isi artikel, video embed |
 | `/darurat` | Kontak Darurat | Tombol telepon & WhatsApp besar |
@@ -25,10 +25,10 @@
 ## Halaman perawat
 | Rute | Halaman | Isi |
 |---|---|---|
-| `/perawat` | Dashboard | Ringkasan: pasien berisiko (gula darah di luar batas, jadwal terlewat) di atas |
+| `/perawat` | Dashboard | Ringkasan: pasien berisiko (gula darah di luar batas, belum mencatat, jadwal obat terlewat) di atas |
 | `/perawat/pasien` | Daftar Pasien | Daftar pasien yang ditugaskan |
-| `/perawat/pasien/:id` | Detail Pasien | Grafik gula darah, riwayat jadwal, catatan tindak lanjut |
-| `/perawat/pasien/:id/jadwal` | Kelola Jadwal | Tambah/ubah jadwal obat & perawatan luka |
+| `/perawat/pasien/:id` | Detail Pasien | Grafik gula darah, riwayat, catatan tindak lanjut |
+| `/perawat/pasien/:id/jadwal` | Kelola Jadwal | Tambah/ubah jadwal minum obat |
 | `/perawat/edukasi` | Kelola Edukasi | Tambah/ubah artikel (opsional) |
 
 ## Alur utama
