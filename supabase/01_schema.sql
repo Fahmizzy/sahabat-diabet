@@ -1,5 +1,6 @@
 -- ==============================================================================
--- 01_schema.sql — SahabatDiabet (Homecare Ulkus Diabetik)
+-- Untuk database BARU. Database yang sudah berjalan memakai 05_perubahan_lingkup.sql dan jangan menjalankan ulang berkas ini.
+-- 01_schema.sql — SahabatDiabet (Self-Monitoring Diabetes Melitus)
 -- Skema Tabel, Indeks, Fungsi Keamanan, Trigger, dan Hak Akses Kolom
 -- ==============================================================================
 
@@ -33,7 +34,6 @@ CREATE TABLE IF NOT EXISTS public.patient_details (
   patient_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
   birth_date date,
   diabetes_type text,
-  wound_location text,
   notes text,
   created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -92,28 +92,13 @@ CREATE TABLE IF NOT EXISTS public.medication_schedules (
 );
 
 -- ------------------------------------------------------------------------------
--- 7. TABEL: wound_care_schedules
--- Jadwal perawatan luka (ganti balutan / kontrol)
--- ------------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS public.wound_care_schedules (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  patient_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  type text NOT NULL CHECK (type IN ('dressing', 'checkup', 'control')),
-  title text NOT NULL,
-  scheduled_at timestamptz NOT NULL,
-  recurrence text NOT NULL DEFAULT 'none' CHECK (recurrence IN ('none', 'daily', 'every_2_days', 'weekly')),
-  created_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
--- ------------------------------------------------------------------------------
--- 8. TABEL: schedule_logs
--- Catatan eksekusi jadwal obat & perawatan luka
+-- 7. TABEL: schedule_logs
+-- Catatan eksekusi jadwal minum obat
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.schedule_logs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  schedule_type text NOT NULL CHECK (schedule_type IN ('medication', 'wound_care')),
+  schedule_type text NOT NULL CONSTRAINT schedule_logs_schedule_type_check CHECK (schedule_type IN ('medication')),
   schedule_id uuid NOT NULL,
   due_at timestamptz NOT NULL,
   done_at timestamptz,
@@ -122,8 +107,8 @@ CREATE TABLE IF NOT EXISTS public.schedule_logs (
 );
 
 -- ------------------------------------------------------------------------------
--- 9. TABEL: education_articles
--- Artikel edukasi kesehatan dan ulkus diabetik
+-- 8. TABEL: education_articles
+-- Artikel edukasi kesehatan diabetes melitus
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.education_articles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -136,7 +121,7 @@ CREATE TABLE IF NOT EXISTS public.education_articles (
 );
 
 -- ------------------------------------------------------------------------------
--- 10. TABEL: emergency_contacts
+-- 9. TABEL: emergency_contacts
 -- Kontak darurat (umum [patient_id NULL] atau spesifik pasien)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.emergency_contacts (
@@ -150,7 +135,7 @@ CREATE TABLE IF NOT EXISTS public.emergency_contacts (
 );
 
 -- ------------------------------------------------------------------------------
--- 11. TABEL: nurse_notes
+-- 10. TABEL: nurse_notes
 -- Catatan pemantauan dan tindak lanjut dari perawat untuk pasien
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.nurse_notes (

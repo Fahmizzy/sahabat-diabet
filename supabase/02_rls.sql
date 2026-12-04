@@ -1,5 +1,6 @@
 -- ==============================================================================
--- 02_rls.sql — SahabatDiabet (Homecare Ulkus Diabetik)
+-- Untuk database BARU. Database yang sudah berjalan memakai 05_perubahan_lingkup.sql dan jangan menjalankan ulang berkas ini.
+-- 02_rls.sql — SahabatDiabet (Self-Monitoring Diabetes Melitus)
 -- Kebijakan Row Level Security (RLS) untuk Semua Tabel
 -- ==============================================================================
 
@@ -173,51 +174,7 @@ CREATE POLICY "medication_schedules_delete_policy"
   );
 
 -- ------------------------------------------------------------------------------
--- 7. TABEL: wound_care_schedules
--- Pasien hanya membaca; INSERT/UPDATE/DELETE hanya perawat yang ditugaskan.
--- created_by wajib mencatat ID perawat yang melakukan penambahan.
--- ------------------------------------------------------------------------------
-ALTER TABLE public.wound_care_schedules ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "wound_care_schedules_select_policy"
-  ON public.wound_care_schedules
-  FOR SELECT
-  TO authenticated
-  USING (
-    patient_id = (SELECT auth.uid())
-    OR public.is_assigned_nurse(patient_id)
-  );
-
-CREATE POLICY "wound_care_schedules_insert_policy"
-  ON public.wound_care_schedules
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    public.is_assigned_nurse(patient_id)
-    AND created_by = (SELECT auth.uid())
-  );
-
-CREATE POLICY "wound_care_schedules_update_policy"
-  ON public.wound_care_schedules
-  FOR UPDATE
-  TO authenticated
-  USING (
-    public.is_assigned_nurse(patient_id)
-  )
-  WITH CHECK (
-    public.is_assigned_nurse(patient_id)
-  );
-
-CREATE POLICY "wound_care_schedules_delete_policy"
-  ON public.wound_care_schedules
-  FOR DELETE
-  TO authenticated
-  USING (
-    public.is_assigned_nurse(patient_id)
-  );
-
--- ------------------------------------------------------------------------------
--- 8. TABEL: schedule_logs
+-- 7. TABEL: schedule_logs
 -- Pasien dapat membaca, membuat, dan memperbarui status pelaksanaan miliknya (tanpa DELETE).
 -- Perawat yang ditugaskan HANYA dapat membaca.
 -- ------------------------------------------------------------------------------
@@ -252,7 +209,7 @@ CREATE POLICY "schedule_logs_update_policy"
   );
 
 -- ------------------------------------------------------------------------------
--- 9. TABEL: education_articles
+-- 8. TABEL: education_articles
 -- Pasien hanya melihat artikel published = true. Perawat/admin melihat semua dan mengelola konten.
 -- ------------------------------------------------------------------------------
 ALTER TABLE public.education_articles ENABLE ROW LEVEL SECURITY;
@@ -294,7 +251,7 @@ CREATE POLICY "education_articles_delete_policy"
   );
 
 -- ------------------------------------------------------------------------------
--- 10. TABEL: emergency_contacts
+-- 9. TABEL: emergency_contacts
 -- Pasien HANYA membaca kontak (umum + miliknya).
 -- Kontak umum (patient_id IS NULL) dikelola nurse/admin.
 -- Kontak pasien dikelola oleh perawat yang ditugaskan (is_assigned_nurse).
@@ -343,7 +300,7 @@ CREATE POLICY "emergency_contacts_delete_policy"
   );
 
 -- ------------------------------------------------------------------------------
--- 11. TABEL: nurse_notes
+-- 10. TABEL: nurse_notes
 -- Pasien hanya membaca catatan miliknya; perawat yang ditugaskan memiliki hak CRUD.
 -- ------------------------------------------------------------------------------
 ALTER TABLE public.nurse_notes ENABLE ROW LEVEL SECURITY;

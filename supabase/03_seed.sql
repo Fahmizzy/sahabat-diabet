@@ -1,5 +1,6 @@
 -- ==============================================================================
--- 03_seed.sql — SahabatDiabet (Homecare Ulkus Diabetik)
+-- Untuk database BARU. Database yang sudah berjalan memakai 05_perubahan_lingkup.sql dan jangan menjalankan ulang berkas ini.
+-- 03_seed.sql — SahabatDiabet (Self-Monitoring Diabetes Melitus)
 -- Data Awal: Nilai Rujukan Glukosa, Edukasi, dan Kontak Darurat
 -- PERHATIAN: Jalankan skrip ini SEKALI saja (Run ONCE only).
 -- ==============================================================================
@@ -48,27 +49,15 @@ ON CONFLICT DO NOTHING;
 
 -- ------------------------------------------------------------------------------
 -- 2. ARTIKEL EDUKASI KESEHATAN
--- TODO: ganti dengan materi terverifikasi dari modul keperawatan / pembimbing
+-- TODO: Verifikasi materi prinsip 3J ke pedoman gizi DM resmi bersama pembimbing.
+-- TODO: Tambahkan artikel tanda bahaya hipoglikemia/hiperglikemia & kapan ke fasilitas kesehatan
+--       HANYA setelah materi terverifikasi dari pembimbing tersedia.
 -- ------------------------------------------------------------------------------
 INSERT INTO public.education_articles (title, category, content, video_url, published) VALUES
 (
-  'Perawatan Mandiri Luka Ulkus Diabetik di Rumah (Contoh)',
-  'Perawatan Luka',
-  E'# Perawatan Mandiri Luka Ulkus Diabetik di Rumah\n\nMenjaga kebersihan luka ulkus diabetik sangat penting untuk mencegah infeksi dan mempercepat proses granulasi jaringan.\n\n### Langkah-langkah Pembersihan Luka:\n1. Cuci tangan dengan sabun dan air mengalir minimal 20 detik.\n2. Buka balutan lama secara perlahan. Jika lengket, basahi dengan cairan fisiologis (NaCl 0.9%).\n3. Bersihkan luka dengan kasa steril dan NaCl 0.9% dari arah dalam ke luar.\n4. Keringkan kulit di sekitar luka dengan menepuk lembut menggunakan kasa kering.\n5. Pasang balutan baru sesuai anjuran perawat.\n\n*Catatan: Jangan gunakan alkohol atau antiseptik keras langsung pada dasar luka tanpa instruksi tenaga medis.*',
-  NULL,
-  true
-),
-(
-  'Mengenal Tanda Bahaya dan Infeksi pada Luka Diabetes (Contoh)',
-  'Deteksi Dini',
-  E'# Mengenal Tanda Bahaya dan Infeksi pada Luka Diabetes\n\nPasien dan keluarga pendamping wajib waspada terhadap tanda perburukan luka.\n\n### Tanda-tanda Infeksi yang Memerlukan Tindakan Cepat:\n- Kemerahan meluas di sekitar luka (> 2 cm).\n- Kulit di sekitar luka teraba hangat atau panas.\n- Nyeri yang bertambah hebat secara mendadak.\n- Keluar nanah berbau tidak sedap.\n- Demam atau menggigil.\n\n**Segera hubungi perawat atau fasilitas kesehatan darurat jika Anda menemukan gejala di atas.**',
-  NULL,
-  true
-),
-(
   'Pentingnya Menjaga Pola Makan dan Gula Darah Stabil (Contoh)',
   'Nutrisi & Gaya Hidup',
-  E'# Pentingnya Menjaga Pola Makan dan Gula Darah Stabil\n\nKadar glukosa darah yang tinggi dapat menghambat aliran oksigen dan nutrisi ke jaringan luka, memperlambat penyembuhan, serta meningkatkan risiko perkembangbiakan bakteri.\n\n### Prinsip Pola Makan (3J):\n1. **Jadwal:** Makan tepat waktu (3 kali makan utama, 2-3 kali selingan ringan).\n2. **Jumlah:** Porsi disesuaikan dengan kebutuhan kalori dan aktivitas.\n3. **Jenis:** Batasi karbohidrat sederhana (gula pasir, sirup, kue manis), perbanyak serat dan protein (ikan, putih telur, tahu/tempe).\n\n*Konsultasikan rencana gizi Anda dengan perawat atau ahli gizi.*',
+  E'# Pentingnya Menjaga Pola Makan dan Gula Darah Stabil\n\n### Prinsip Pola Makan (3J):\n1. **Jadwal:** Makan tepat waktu (3 kali makan utama, 2-3 kali selingan ringan).\n2. **Jumlah:** Porsi disesuaikan dengan kebutuhan kalori dan aktivitas.\n3. **Jenis:** Batasi karbohidrat sederhana (gula pasir, sirup, kue manis), perbanyak serat dan protein (ikan, putih telur, tahu/tempe).\n\n*Konsultasikan rencana gizi Anda dengan perawat atau ahli gizi.*',
   NULL,
   true
 )
