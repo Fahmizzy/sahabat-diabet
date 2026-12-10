@@ -39,11 +39,11 @@ Tandai `[x]` setelah selesai dan sudah saya uji. Commit ke Git setiap tugas sele
 - Uji: artikel tampil di HP. ✅
 
 ## Tugas 6 — Dashboard perawat dan kontak darurat (F4)
-- [ ] Daftar pasien yang ditugaskan
-- [ ] Penanda pasien berisiko (gula darah di luar batas, jadwal terlewat)
-- [ ] Detail pasien: grafik, riwayat, catatan tindak lanjut
-- [ ] Halaman Kontak Darurat (`tel:` dan `wa.me`)
-- Uji: perawat hanya melihat pasien yang ditugaskan.
+- [x] Daftar pasien yang ditugaskan
+- [x] Penanda pasien berisiko (gula darah di luar batas, jadwal terlewat)
+- [x] Detail pasien: grafik, riwayat, catatan tindak lanjut
+- [x] Halaman Kontak Darurat (`tel:` dan `wa.me`)
+- Uji: perawat hanya melihat pasien yang ditugaskan. ✅
 
 ## Tugas 7 — Jadwal dan pengingat (F2, tahap 1)
 - [ ] Perawat/pasien menambah jadwal minum obat
@@ -72,3 +72,4 @@ Tandai `[x]` setelah selesai dan sudah saya uji. Commit ke Git setiap tugas sele
 - Tugas 4: Kategori gula darah dihitung trigger database, frontend tidak mengirim category. Baris rujukan batas rendah (<70) masih PLACEHOLDER: verifikasi ke pedoman. Pesan untuk kategori rendah belum berisi saran penanganan: TODO konsultasi pembimbing. Data uji (log gula darah) harus dihapus sebelum penggunaan sungguhan.
 - Tugas 5: Konten artikel edukasi masih contoh dan WAJIB diganti materi terverifikasi (perawat/pembimbing) lengkap dengan sumber sebelum diuji ke pengguna sungguhan. Gambar markdown dinonaktifkan sengaja (cegah pelacakan). Pengelolaan artikel oleh perawat belum dibuat.
 - Perubahan Lingkup (2026-12-04): Aplikasi diubah dari homecare ulkus diabetik menjadi self-monitoring diabetes melitus dengan pendampingan perawat. Tabel `wound_care_schedules`, kolom `patient_details.wound_location` (termasuk tampilan lokasi luka pada Detail Pasien di Tugas 6), serta 2 artikel perawatan/infeksi luka dihapus; `schedule_logs.schedule_type` dibatasi ke `'medication'`; Tugas 7 difokuskan hanya pada jadwal minum obat. TODO: konten edukasi dan detail klinis tanda bahaya hipoglikemia/hiperglikemia serta kapan ke fasilitas kesehatan menunggu pedoman terverifikasi dari pembimbing.
+- Tugas 6: Kriteria risiko di src/lib/riskRules.js (rendah, tinggi, belum mencatat 3 hari) adalah definisi operasional buatan aplikasi dan HARUS disepakati dengan pembimbing serta dirujuk ke pedoman. Aturan jadwal obat terlewat ditambahkan di Tugas 7. Penugasan perawat-pasien dan kontak darurat dikelola lewat SQL, bukan lewat aplikasi. Data uji (pasien.a-d, perawat uji, catatan, kontak) harus dihapus sebelum penggunaan sungguhan.
