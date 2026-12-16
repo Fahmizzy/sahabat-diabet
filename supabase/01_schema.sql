@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Untuk database BARU. Database yang sudah berjalan memakai 05_perubahan_lingkup.sql dan jangan menjalankan ulang berkas ini.
+-- Untuk database BARU. Database yang sudah berjalan memakai berkas 05 dan 06 dan jangan menjalankan ulang berkas ini.
 -- 01_schema.sql — SahabatDiabet (Self-Monitoring Diabetes Melitus)
 -- Skema Tabel, Indeks, Fungsi Keamanan, Trigger, dan Hak Akses Kolom
 -- ==============================================================================
@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 
 -- ------------------------------------------------------------------------------
 -- 2. TABEL: patient_nurse
--- Relasi perawat dan pasien yang ditugaskan
+-- Tabel legacy relasi penugasan perawat-pasien (tidak dipakai untuk kontrol akses
+-- RLS sejak perubahan model akses perawat setara; dipertahankan untuk kompatibilitas)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.patient_nurse (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -176,9 +177,9 @@ AS $$
   SELECT role FROM public.profiles WHERE id = (SELECT auth.uid());
 $$;
 
--- Fungsi pembantu: memverifikasi apakah perawat ditugaskan ke pasien
--- dan memastikan role di profiles benar 'nurse'
-CREATE OR REPLACE FUNCTION public.is_assigned_nurse(p_patient_id uuid)
+-- Fungsi pembantu: memverifikasi apakah pengguna saat ini adalah perawat terdaftar
+-- (role = 'nurse' di public.profiles)
+CREATE OR REPLACE FUNCTION public.is_nurse()
 RETURNS boolean
 LANGUAGE sql
 STABLE
@@ -187,11 +188,9 @@ SET search_path = ''
 AS $$
   SELECT EXISTS (
     SELECT 1
-    FROM public.patient_nurse pn
-    JOIN public.profiles pr ON pr.id = pn.nurse_id
-    WHERE pn.nurse_id = (SELECT auth.uid())
-      AND pn.patient_id = p_patient_id
-      AND pr.role = 'nurse'
+    FROM public.profiles
+    WHERE id = (SELECT auth.uid())
+      AND role = 'nurse'
   );
 $$;
 
@@ -267,6 +266,14 @@ REVOKE UPDATE ON public.profiles FROM anon, authenticated;
 GRANT UPDATE (full_name, phone) ON public.profiles TO authenticated;
 GRANT SELECT ON public.profiles TO authenticated;
 
+-- Pembatasan kolom UPDATE medication_schedules: mencegah perubahan patient_id atau created_by
+REVOKE UPDATE ON public.medication_schedules FROM anon, authenticated;
+GRANT UPDATE (drug_name, dose, times, start_date, end_date) ON public.medication_schedules TO authenticated;
+
+-- Pembatasan kolom UPDATE nurse_notes: hanya kolom note yang boleh diubah penulisnya
+REVOKE UPDATE ON public.nurse_notes FROM anon, authenticated;
+GRANT UPDATE (note) ON public.nurse_notes TO authenticated;
+
 -- ------------------------------------------------------------------------------
 -- HAK AKSES FUNGSI (FUNCTION PRIVILEGES)
 -- Batasi eksekusi fungsi helper hanya untuk pengguna terotentikasi
@@ -274,9 +281,61 @@ GRANT SELECT ON public.profiles TO authenticated;
 REVOKE EXECUTE ON FUNCTION public.current_user_role() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.current_user_role() TO authenticated;
 
-REVOKE EXECUTE ON FUNCTION public.is_assigned_nurse(uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.is_assigned_nurse(uuid) TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.is_nurse() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_nurse() TO authenticated;
 
 -- Fungsi trigger hanya dijalankan otomatis oleh sistem basis data dan tidak boleh dipanggil lewat RPC/API
 REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.set_glucose_category() FROM PUBLIC, anon, authenticated;
+
+-- ------------------------------------------------------------------------------
+-- VIEW RINGKASAN PASIEN (security_invoker = true)
+-- Satu sumber kebenaran status risiko glukosa per pasien untuk dashboard/daftar pasien.
+-- TODO: Ambang batas waktu (3 hari), kriteria hipoglikemia ('low'), dan kriteria
+--       hiperglikemia berulang (2 dari 3 'high') harus disepakati bersama pembimbing.
+-- TODO: Aturan keterlambatan jadwal minum obat akan ditambahkan pada Tugas 7.
+-- ------------------------------------------------------------------------------
+CREATE OR REPLACE VIEW public.v_patient_overview
+WITH (security_invoker = true) AS
+SELECT
+  p.id AS patient_id,
+  p.full_name,
+  lat.last_value,
+  lat.last_test_type,
+  lat.last_category,
+  lat.last_measured_at,
+  CASE
+    WHEN lat.last_measured_at IS NULL THEN 'no_data'
+    WHEN lat.last_category = 'low' THEN 'high'
+    WHEN lat.last_category = 'high' OR lat.high_count_last_3 >= 2 THEN 'attention'
+    WHEN lat.last_measured_at < (now() - interval '3 days') THEN 'no_data'
+    ELSE 'none'
+  END AS risk_level,
+  CASE
+    WHEN lat.last_measured_at IS NULL THEN 3
+    WHEN lat.last_category = 'low' THEN 1
+    WHEN lat.last_category = 'high' OR lat.high_count_last_3 >= 2 THEN 2
+    WHEN lat.last_measured_at < (now() - interval '3 days') THEN 3
+    ELSE 4
+  END AS priority_weight
+FROM public.profiles p
+LEFT JOIN LATERAL (
+  SELECT
+    (ARRAY_AGG(g.value_mgdl ORDER BY g.measured_at DESC, g.created_at DESC))[1] AS last_value,
+    (ARRAY_AGG(g.test_type ORDER BY g.measured_at DESC, g.created_at DESC))[1] AS last_test_type,
+    (ARRAY_AGG(g.category ORDER BY g.measured_at DESC, g.created_at DESC))[1] AS last_category,
+    (ARRAY_AGG(g.measured_at ORDER BY g.measured_at DESC, g.created_at DESC))[1] AS last_measured_at,
+    COUNT(*) FILTER (WHERE g.category = 'high') AS high_count_last_3
+  FROM (
+    SELECT g0.value_mgdl, g0.test_type, g0.category, g0.measured_at, g0.created_at
+    FROM public.glucose_logs g0
+    WHERE g0.patient_id = p.id
+      AND g0.measured_at >= (now() - interval '30 days')
+    ORDER BY g0.measured_at DESC, g0.created_at DESC
+    LIMIT 3
+  ) g
+) lat ON true
+WHERE p.role = 'patient';
+
+REVOKE ALL ON public.v_patient_overview FROM PUBLIC, anon;
+GRANT SELECT ON public.v_patient_overview TO authenticated;
