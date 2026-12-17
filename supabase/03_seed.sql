@@ -16,12 +16,12 @@ INSERT INTO public.glucose_reference_ranges
   (test_type, unit, purpose, category, min_value, max_value, label, source) 
 VALUES
   -- Preprandial (Sebelum Makan / Glukosa Darah Puasa Pemantauan Mandiri)
-  ('preprandial', 'mg/dL', 'control_target', 'low', 20, 70, 'Rendah, waspada hipoglikemia', 'PLACEHOLDER: batas <70 mg/dL, verifikasi ke teks pedoman PERKENI/ADA'),
+  ('preprandial', 'mg/dL', 'control_target', 'low', 20, 70, 'Rendah, waspada hipoglikemia', 'Kemenkes RI 2026, PNPK DM Tipe 2 Dewasa, hal. 71 & 145 (Tabel 32)'),
   ('preprandial', 'mg/dL', 'control_target', 'normal', 70, 131, 'Dalam target', 'PERKENI 2021, Pedoman Pemantauan Glukosa Darah Mandiri, Tabel 1'),
   ('preprandial', 'mg/dL', 'control_target', 'high', 131, 1001, 'Di atas target', 'PERKENI 2021, Pedoman Pemantauan Glukosa Darah Mandiri, Tabel 1'),
 
   -- Postprandial (1-2 Jam Setelah Makan)
-  ('postprandial', 'mg/dL', 'control_target', 'low', 20, 70, 'Rendah, waspada hipoglikemia', 'PLACEHOLDER: batas <70 mg/dL, verifikasi ke teks pedoman PERKENI/ADA'),
+  ('postprandial', 'mg/dL', 'control_target', 'low', 20, 70, 'Rendah, waspada hipoglikemia', 'Kemenkes RI 2026, PNPK DM Tipe 2 Dewasa, hal. 71 & 145 (Tabel 32)'),
   ('postprandial', 'mg/dL', 'control_target', 'normal', 70, 180, 'Dalam target', 'PERKENI 2021, Pedoman Pemantauan Glukosa Darah Mandiri, Tabel 1'),
   ('postprandial', 'mg/dL', 'control_target', 'high', 180, 1001, 'Di atas target', 'PERKENI 2021, Pedoman Pemantauan Glukosa Darah Mandiri, Tabel 1')
 ON CONFLICT DO NOTHING;
