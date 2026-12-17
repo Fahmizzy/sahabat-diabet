@@ -219,3 +219,151 @@ WHERE id = (SELECT id FROM auth.users WHERE email = '<EMAIL_PENYUSUP>');
 ```
 - **Hasil yang diharapkan:**  
   Kolom `role` bernilai `'patient'`. Trigger `handle_new_user()` mengabaikan metadata `role` dari klien.
+
+---
+
+## Tahap 3: Skenario Uji Jadwal Obat (`07_jadwal_obat.sql`)
+
+### Skenario 10: Pasien A Tidak Melihat `medication_schedules` maupun `schedule_logs` Pasien B
+```sql
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub": "<UUID_PASIEN_A>", "role": "authenticated"}';
+
+  SELECT id, patient_id, drug_name FROM public.medication_schedules;
+  SELECT id, patient_id, schedule_id FROM public.schedule_logs;
+ROLLBACK;
+```
+- **Hasil yang diharapkan:** Hanya baris milik Pasien A yang tampil.
+
+---
+
+### Skenario 11: Pasien Gagal `INSERT` Log untuk Jadwal Pasien Lain, Jadwal Tidak Ada, atau `due_at` > 60 Menit ke Depan
+```sql
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub": "<UUID_PASIEN_A>", "role": "authenticated"}';
+
+  -- 1. Jadwal milik Pasien B (harus ditolak RLS)
+  INSERT INTO public.schedule_logs (patient_id, schedule_type, schedule_id, due_at)
+  VALUES ('<UUID_PASIEN_A>', 'medication', '<UUID_JADWAL_PASIEN_B>', date_trunc('minute', now()));
+ROLLBACK;
+
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub": "<UUID_PASIEN_A>", "role": "authenticated"}';
+
+  -- 2. Jadwal tidak ada (harus ditolak RLS)
+  INSERT INTO public.schedule_logs (patient_id, schedule_type, schedule_id, due_at)
+  VALUES ('<UUID_PASIEN_A>', 'medication', '00000000-0000-0000-0000-000000000000', date_trunc('minute', now()));
+ROLLBACK;
+
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub": "<UUID_PASIEN_A>", "role": "authenticated"}';
+
+  -- 3. due_at jauh di masa depan (> 60 menit) (harus ditolak RLS)
+  INSERT INTO public.schedule_logs (patient_id, schedule_type, schedule_id, due_at)
+  VALUES ('<UUID_PASIEN_A>', 'medication', '<UUID_JADWAL_PASIEN_A>', date_trunc('minute', now() + interval '5 hours'));
+ROLLBACK;
+```
+- **Hasil yang diharapkan:** Ketiga kueri ditolak oleh policy RLS `schedule_logs_insert_policy`.
+
+---
+
+### Skenario 12: Validasi Trigger `schedule_logs` (Jam Tidak Cocok, > 4 Hari, Setelah `stopped_at`, & Timpa `done_at`/`status`)
+*(Gunakan `<UUID_JADWAL_PASIEN_A>` yang memiliki `times = ARRAY['08:00']` dan `created_at` lampau)*
+```sql
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub": "<UUID_PASIEN_A>", "role": "authenticated"}';
+
+  -- 1. Jam due_at tidak cocok dengan times jadwal (mis. 09:15 WIB = 02:15 UTC) -> DITOLAK trigger
+  INSERT INTO public.schedule_logs (patient_id, schedule_type, schedule_id, due_at)
+  VALUES ('<UUID_PASIEN_A>', 'medication', '<UUID_JADWAL_PASIEN_A>', (current_date::text || ' 02:15:00+00')::timestamptz);
+ROLLBACK;
+
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub": "<UUID_PASIEN_A>", "role": "authenticated"}';
+
+  -- 2. due_at lebih dari 4 hari lalu -> DITOLAK trigger
+  INSERT INTO public.schedule_logs (patient_id, schedule_type, schedule_id, due_at)
+  VALUES ('<UUID_PASIEN_A>', 'medication', '<UUID_JADWAL_PASIEN_A>', ((current_date - 5)::text || ' 01:00:00+00')::timestamptz);
+ROLLBACK;
+```
+*Uji `stopped_at` & penimpaan `done_at`/`status` palsu + duplikat `(schedule_id, due_at)`:*
+```sql
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub": "<UUID_PASIEN_A>", "role": "authenticated"}';
+
+  -- Kirim status='pending' dan done_at palsu (tahun 2020) untuk dosis sah hari ini 08:00 WIB (01:00 UTC)
+  INSERT INTO public.schedule_logs (patient_id, schedule_type, schedule_id, due_at, done_at, status)
+  VALUES ('<UUID_PASIEN_A>', 'medication', '<UUID_JADWAL_PASIEN_A>', (current_date::text || ' 01:00:00+00')::timestamptz, '2020-01-01T00:00:00Z', 'pending');
+
+  -- Pastikan done_at = now() dan status = 'done'
+  SELECT due_at, done_at, status FROM public.schedule_logs WHERE schedule_id = '<UUID_JADWAL_PASIEN_A>';
+
+  -- INSERT dobel pada (schedule_id, due_at) yang sama -> DITOLAK uq_schedule_logs_schedule_due
+  INSERT INTO public.schedule_logs (patient_id, schedule_type, schedule_id, due_at)
+  VALUES ('<UUID_PASIEN_A>', 'medication', '<UUID_JADWAL_PASIEN_A>', (current_date::text || ' 01:00:00+00')::timestamptz);
+ROLLBACK;
+```
+*(Uji `stopped_at`: set `stopped_at = now() - interval '1 hour'` pada jadwal uji, lalu coba `INSERT` log untuk `due_at >= stopped_at` -> harus ditolak dengan pesan jadwal sudah dihentikan.)*
+
+---
+
+### Skenario 13: Pasien dan Perawat Tidak Dapat Mengubah/Menghapus `schedule_logs`; Perawat Gagal `INSERT` Log
+```sql
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub": "<UUID_PASIEN_A>", "role": "authenticated"}';
+
+  -- Pasien gagal UPDATE maupun DELETE log
+  UPDATE public.schedule_logs SET status = 'pending' WHERE patient_id = '<UUID_PASIEN_A>';
+  DELETE FROM public.schedule_logs WHERE patient_id = '<UUID_PASIEN_A>';
+ROLLBACK;
+
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub": "<UUID_PERAWAT_1>", "role": "authenticated"}';
+
+  -- Perawat gagal INSERT, UPDATE, maupun DELETE schedule_logs
+  INSERT INTO public.schedule_logs (patient_id, schedule_type, schedule_id, due_at)
+  VALUES ('<UUID_PASIEN_A>', 'medication', '<UUID_JADWAL_PASIEN_A>', (current_date::text || ' 01:00:00+00')::timestamptz);
+ROLLBACK;
+```
+- **Hasil yang diharapkan:** `UPDATE` ditolak (`permission denied`), `DELETE` 0 baris, dan `INSERT` oleh perawat ditolak RLS.
+
+---
+
+### Skenario 14: Penghapusan `medication_schedules` yang Punya Log Ditolak, Tetapi Hapus Akun Pasien (Cascade) Berhasil
+```sql
+-- 1. Hapus satu jadwal yang sudah memiliki schedule_logs -> HARUS DITOLAK
+BEGIN;
+  DELETE FROM public.medication_schedules WHERE id = '<UUID_JADWAL_YANG_PUNYA_LOG>';
+COMMIT; -- akan gagal di COMMIT atau DELETE dengan error foreign key fk_schedule_logs_medication
+```
+```sql
+-- 2. Hapus akun profil pasien uji yang memiliki jadwal DAN log (CASCADE ke kedua tabel) -> HARUS BERHASIL (lalu ROLLBACK)
+BEGIN;
+  DELETE FROM public.profiles WHERE id = '<UUID_PASIEN_A>';
+ROLLBACK;
+```
+
+---
+
+### Skenario 15: Fixture Verifikasi Konsistensi `v_patient_overview.missed_dose_count_3d` vs Helper JS
+*(Cocok dengan fixture pada `src/lib/doseSchedule.test.js`! Jalankan dalam `BEGIN ... ROLLBACK` sebagai superuser atau cek hasil view dengan waktu acuan yang sama)*
+```sql
+BEGIN;
+  -- Buat jadwal uji dengan skenario identik fixture unit test (relatif terhadap hari ini):
+  -- Dosis kemarin 08:00 WIB & 20:00 WIB + 2 hari lalu 08:00 WIB & 20:00 WIB
+  -- Jika 1 dosis dicatat done dan 3 dosis belum dicatat (> 60 menit lalu, dalam 72 jam):
+  SELECT patient_id, full_name, missed_dose_count_3d
+  FROM public.v_patient_overview
+  WHERE patient_id = '<UUID_PASIEN_UJI>';
+ROLLBACK;
+```
+- **Hasil yang diharapkan:** Angka `missed_dose_count_3d` di `v_patient_overview` harus sama persis dengan jumlah dosis terlewat yang dihitung oleh `countMissedDoses72h()` pada `src/lib/doseSchedule.js` (pada fixture test: **3** dosis terlewat).

@@ -19,9 +19,9 @@ Membantu pasien diabetes melitus menjalani pemantauan mandiri di rumah dengan me
 - Tabel nilai normal dapat dilihat pasien di halaman tersendiri.
 
 ### F2. Pengingat jadwal minum obat
-- Jadwal obat: nama obat, dosis sesuai resep, jam, frekuensi, tanggal mulai/selesai.
-- Pasien menandai "sudah dilakukan"; jadwal yang lewat tanpa tanda ditampilkan sebagai "terlambat".
-- Tahap 1: pengingat di dalam aplikasi. Tahap 2 (opsional): notifikasi otomatis via Telegram bot.
+- Jadwal obat (dikelola perawat): nama obat, dosis sesuai resep, jam minum (1–6 kali sehari, WIB), tanggal mulai/selesai.
+- Pasien menandai "Sudah diminum" (jendela aktif 60 menit sebelum jam jadwal); jadwal yang lewat lebih dari 60 menit tanpa tanda ditampilkan sebagai "terlambat".
+- Tahap 1: pengingat hanya di dalam aplikasi saat aplikasi dibuka (kartu "Obat berikutnya", daftar dosis hari ini, dan penanda terlambat — tanpa push notification maupun pengiriman pesan otomatis). Tahap 2 (opsional): notifikasi otomatis via Telegram bot.
 
 ### F3. Sistem informasi dan edukasi kesehatan
 - Artikel dan video (embed YouTube): pola hidup sehat, nutrisi, kepatuhan pengobatan, serta tanda bahaya hipoglikemia/hiperglikemia dan kapan harus ke fasilitas kesehatan (*TODO: konten tanda bahaya menunggu materi terverifikasi dari pembimbing*).

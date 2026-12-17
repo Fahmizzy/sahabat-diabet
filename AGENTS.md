@@ -35,5 +35,5 @@ Dokumen lengkap ada di folder `docs/`. **Baca dokumen terkait sebelum mengerjaka
 - Detail tambahan: `.agent/rules/health-data.md`.
 
 ## Batasan medis
-- Aplikasi **tidak mendiagnosis** dan tidak memberi saran dosis obat. Aplikasi hanya mencatat, mengingatkan, menampilkan kategori berdasarkan tabel rujukan, dan menyediakan edukasi.
+- Aplikasi **tidak mendiagnosis**, tidak menghitung atau menyarankan dosis obat, dan tidak memberi saran medis jika dosis terlewat. Aplikasi hanya mencatat, menampilkan pengingat di dalam aplikasi, menampilkan kategori berdasarkan tabel rujukan, dan menyediakan edukasi.
 - Nilai rujukan gula darah diambil dari tabel database (`glucose_reference_ranges`), bukan ditulis permanen di kode.

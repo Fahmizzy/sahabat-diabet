@@ -96,32 +96,33 @@ Catatan pemeriksaan glukosa mandiri pasien.
 ---
 
 ### medication_schedules
-Jadwal pengobatan pasien (dapat dibuat, diubah, dan dihapus oleh seluruh perawat terdaftar; `UPDATE` dibatasi hanya untuk kolom `drug_name`, `dose`, `times`, `start_date`, `end_date`).
+Jadwal pengobatan pasien (dikelola oleh seluruh perawat terdaftar; `UPDATE` dibatasi hanya untuk kolom `drug_name`, `dose`, `times`, `start_date`, `end_date`, `stopped_at`).
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid (PK) | default gen_random_uuid() |
 | patient_id | uuid (FK profiles) | Pasien penerima obat |
 | drug_name | text | Nama obat dan kekuatan sediaan |
-| dose | text | Dosis dan aturan minum (mis. 1 tablet) |
-| times | text[] | Array waktu minum (mis. `{"08:00", "20:00"}`) |
+| dose | text | Dosis dan aturan minum (teks bebas) |
+| times | text[] | Array waktu minum WIB `HH:MM` (1–6 item unik, divalidasi `is_valid_hhmm_array`) |
 | start_date | date | Tanggal mulai konsumsi |
-| end_date | date | Tanggal selesai (opsional) |
+| end_date | date | Tanggal selesai (opsional, `>= start_date`) |
+| stopped_at | timestamptz | Waktu penghentian jadwal (opsional; dosis `>= stopped_at` diabaikan) |
 | created_by | uuid (FK profiles) | ID perawat pembuat jadwal |
 | created_at | timestamptz | default now() |
 
 ---
 
 ### schedule_logs
-Catatan pelaksanaan jadwal minum obat.
+Catatan pelaksanaan jadwal minum obat (hanya `INSERT` oleh pasien saat menekan "Sudah diminum"; `done_at` dan `status = 'done'` selalu diisi trigger server; tanpa `UPDATE` dan tanpa `DELETE`).
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid (PK) | default gen_random_uuid() |
 | patient_id | uuid (FK profiles) | Pasien pemilik jadwal |
 | schedule_type | text | `medication` |
-| schedule_id | uuid | ID jadwal yang bersangkutan |
-| due_at | timestamptz | Waktu yang dijadwalkan |
-| done_at | timestamptz | Waktu saat pasien menandai selesai (null jika belum) |
-| status | text | `done` / `missed` / `pending` |
+| schedule_id | uuid (FK medication_schedules) | `NO ACTION DEFERRABLE INITIALLY DEFERRED` |
+| due_at | timestamptz | Waktu yang dijadwalkan (`UNIQUE (schedule_id, due_at)`) |
+| done_at | timestamptz | Diisi otomatis `now()` oleh trigger |
+| status | text | Diisi otomatis `'done'` oleh trigger |
 | created_at | timestamptz | default now() |
 
 ---
@@ -167,10 +168,10 @@ Catatan tindak lanjut dan perkembangan kondisi dari perawat (seluruh perawat dap
 ---
 
 ### v_patient_overview *(View, `security_invoker = true`)*
-View ringkasan pasien (`role = 'patient'`) untuk dashboard dan daftar pasien perawat. Menghitung `risk_level` dan `priority_weight` langsung di database menggunakan `LATERAL` join dan indeks `idx_glucose_logs_patient_measured`.
-- Kolom: `patient_id`, `full_name`, `last_value`, `last_test_type`, `last_category`, `last_measured_at`, `risk_level`, `priority_weight`.
+View ringkasan pasien (`role = 'patient'`) untuk dashboard dan daftar pasien perawat. Menghitung `risk_level`, `priority_weight`, dan `missed_dose_count_3d` (jumlah dosis terlewat dalam jendela bergulir 72 jam di zona `Asia/Jakarta`) langsung di database.
+- Kolom: `patient_id`, `full_name`, `last_value`, `last_test_type`, `last_category`, `last_measured_at`, `risk_level`, `priority_weight`, `missed_dose_count_3d`.
 - Hak akses: `REVOKE ALL` dari `PUBLIC`, `anon`, dan `authenticated`; `GRANT SELECT` ke `authenticated`. Karena `security_invoker = true`, pasien hanya melihat baris miliknya sendiri dan perawat melihat seluruh pasien.
-- Urutan evaluasi `risk_level`: (1) `last_measured_at` kosong atau > 3 hari lalu → `no_data` (bobot 3); (2) `last_category = 'low'` → `high` (bobot 1); (3) `last_category = 'high'` atau 2 dari 3 terakhir `'high'` → `attention` (bobot 2); (4) selainnya → `none` (bobot 4).
+- Urutan evaluasi `risk_level`: (1) `last_measured_at` kosong atau > 3 hari lalu → `no_data` (bobot 3); (2) `last_category = 'low'` → `high` (bobot 1); (3) `last_category = 'high'` atau 2 dari 3 terakhir `'high'` → `attention` (bobot 2); (4) selainnya → `none` (bobot 4). `missed_dose_count_3d` menjadi penanda tambahan tanpa mengubah `priority_weight`.
 
 ---
 
@@ -192,8 +193,8 @@ Semua tabel wajib mengaktifkan Row Level Security (`ENABLE ROW LEVEL SECURITY`) 
 | `patient_details` | SELECT, INSERT, UPDATE miliknya | SELECT, INSERT, UPDATE semua pasien | Ditolak |
 | `glucose_reference_ranges` | SELECT seluruh baris | SELECT seluruh baris | Ditolak |
 | `glucose_logs` | SELECT, INSERT, UPDATE, DELETE miliknya | SELECT semua pasien (tanpa tulis/hapus) | Ditolak |
-| `medication_schedules` | SELECT miliknya | SELECT, INSERT (`created_by=uid`), UPDATE (kolom terbatas), DELETE semua pasien | Ditolak |
-| `schedule_logs` | SELECT, INSERT, UPDATE miliknya (tanpa DELETE) | SELECT semua pasien | Ditolak |
+| `medication_schedules` | SELECT miliknya | SELECT, INSERT (`created_by=uid`), UPDATE (kolom terbatas termasuk `stopped_at`), DELETE semua pasien (ditolak bila punya log) | Ditolak |
+| `schedule_logs` | SELECT & INSERT (hanya jadwal miliknya, `due_at` <= +60m, tanpa UPDATE/DELETE) | SELECT semua pasien | Ditolak |
 | `education_articles` | SELECT baris `published = true` | SELECT semua, INSERT, UPDATE, DELETE (`nurse`/`admin`) | Ditolak |
 | `emergency_contacts` | SELECT (kontak umum + miliknya) | SELECT, INSERT, UPDATE, DELETE semua kontak | Ditolak |
 | `nurse_notes` | SELECT miliknya | SELECT semua; INSERT (`nurse_id=uid`); UPDATE (`note` saja) & DELETE hanya miliknya | Ditolak |
@@ -202,7 +203,7 @@ Semua tabel wajib mengaktifkan Row Level Security (`ENABLE ROW LEVEL SECURITY`) 
 ---
 
 ## Hak Akses Fungsi (Function Privileges)
-Fungsi pembantu `current_user_role()` dan `is_nurse()` dicabut dari `PUBLIC` dan `anon` via `REVOKE EXECUTE ... FROM PUBLIC, anon` dan hanya diberikan kepada peran `authenticated` (`GRANT EXECUTE ... TO authenticated`). Fungsi lama `is_assigned_nurse(uuid)` telah dihapus.
+Fungsi pembantu `current_user_role()`, `is_nurse()`, dan `is_valid_hhmm_array(text[])` dicabut dari `PUBLIC` dan `anon` via `REVOKE EXECUTE ... FROM PUBLIC, anon` dan hanya diberikan kepada peran `authenticated` (`GRANT EXECUTE ... TO authenticated`). Fungsi trigger (`handle_new_user`, `set_glucose_category`, `validate_and_finalize_schedule_log`) dicabut dari semua peran termasuk `authenticated`. Fungsi lama `is_assigned_nurse(uuid)` telah dihapus.
 
 ---
 

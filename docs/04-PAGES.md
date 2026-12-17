@@ -13,10 +13,10 @@
 ## Halaman pasien
 | Rute | Halaman | Isi |
 |---|---|---|
-| `/` | Beranda | Sapaan, gula darah terakhir + kategori, jadwal hari ini, tombol darurat |
+| `/` | Beranda | Sapaan, gula darah terakhir + kategori, obat berikutnya & ringkasan dosis hari ini, catatan perawat |
 | `/gula-darah` | Catat & Riwayat | Form input, daftar riwayat, grafik tren, filter tanggal |
 | `/gula-darah/nilai-normal` | Tabel Nilai Normal | Tabel rujukan dari database + sumber |
-| `/jadwal` | Jadwal | Daftar jadwal minum obat; tombol "Sudah"; penanda terlambat |
+| `/jadwal` | Jadwal | Daftar dosis hari ini (WIB), tombol "Sudah diminum", riwayat 3 hari terakhir |
 | `/edukasi` | Daftar Edukasi | Kategori, pencarian, kartu artikel/video |
 | `/edukasi/:id` | Detail Edukasi | Isi artikel, video embed |
 | `/darurat` | Kontak Darurat | Tombol telepon & WhatsApp besar |
@@ -27,8 +27,8 @@
 |---|---|---|
 | `/perawat` | Dashboard | Ringkasan: pasien berisiko (gula darah di luar batas, belum mencatat, jadwal obat terlewat) di atas |
 | `/perawat/pasien` | Daftar Pasien | Daftar seluruh pasien terdaftar (pencarian & paginasi) |
-| `/perawat/pasien/:id` | Detail Pasien | Grafik gula darah, riwayat, catatan tindak lanjut |
-| `/perawat/pasien/:id/jadwal` | Kelola Jadwal | Tambah/ubah jadwal minum obat |
+| `/perawat/pasien/:id` | Detail Pasien | Grafik gula darah, riwayat, kepatuhan obat 7 hari, tautan kelola jadwal, catatan tindak lanjut |
+| `/perawat/pasien/:id/jadwal` | Kelola Jadwal | Tambah/ubah/hentikan/hapus jadwal minum obat pasien |
 | `/perawat/edukasi` | Kelola Edukasi | Tambah/ubah artikel (opsional) |
 
 ## Alur utama
