@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Untuk database BARU. Database yang sudah berjalan memakai berkas 05 dan 06 dan jangan menjalankan ulang berkas ini.
+-- Untuk database BARU. Database yang sudah berjalan memakai berkas 05, 06, dan 07 dan jangan menjalankan ulang berkas ini.
 -- 03_seed.sql — SahabatDiabet (Self-Monitoring Diabetes Melitus)
 -- Data Awal: Nilai Rujukan Glukosa, Edukasi, dan Kontak Darurat
 -- PERHATIAN: Jalankan skrip ini SEKALI saja (Run ONCE only).

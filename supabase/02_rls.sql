@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Untuk database BARU. Database yang sudah berjalan memakai berkas 05 dan 06 dan jangan menjalankan ulang berkas ini.
+-- Untuk database BARU. Database yang sudah berjalan memakai berkas 05, 06, dan 07 dan jangan menjalankan ulang berkas ini.
 -- 02_rls.sql — SahabatDiabet (Self-Monitoring Diabetes Melitus)
 -- Kebijakan Row Level Security (RLS) untuk Semua Tabel
 -- ==============================================================================
@@ -175,7 +175,8 @@ CREATE POLICY "medication_schedules_delete_policy"
 
 -- ------------------------------------------------------------------------------
 -- 7. TABEL: schedule_logs
--- Pasien dapat membaca, membuat, dan memperbarui status pelaksanaan miliknya (tanpa DELETE).
+-- Pasien hanya membaca dan menambah catatan 'Sudah diminum' untuk jadwal miliknya
+-- (tanpa UPDATE dan tanpa DELETE).
 -- Seluruh perawat HANYA dapat membaca.
 -- ------------------------------------------------------------------------------
 ALTER TABLE public.schedule_logs ENABLE ROW LEVEL SECURITY;
@@ -195,17 +196,14 @@ CREATE POLICY "schedule_logs_insert_policy"
   TO authenticated
   WITH CHECK (
     patient_id = (SELECT auth.uid())
-  );
-
-CREATE POLICY "schedule_logs_update_policy"
-  ON public.schedule_logs
-  FOR UPDATE
-  TO authenticated
-  USING (
-    patient_id = (SELECT auth.uid())
-  )
-  WITH CHECK (
-    patient_id = (SELECT auth.uid())
+    AND schedule_type = 'medication'
+    AND EXISTS (
+      SELECT 1
+      FROM public.medication_schedules ms
+      WHERE ms.id = schedule_logs.schedule_id
+        AND ms.patient_id = (SELECT auth.uid())
+    )
+    AND due_at <= (now() + interval '60 minutes')
   );
 
 -- ------------------------------------------------------------------------------

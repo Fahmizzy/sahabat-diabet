@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Untuk database BARU. Database yang sudah berjalan memakai berkas 05 dan 06 dan jangan menjalankan ulang berkas ini.
+-- Untuk database BARU. Database yang sudah berjalan memakai berkas 05, 06, dan 07 dan jangan menjalankan ulang berkas ini.
 -- 01_schema.sql — SahabatDiabet (Self-Monitoring Diabetes Melitus)
 -- Skema Tabel, Indeks, Fungsi Keamanan, Trigger, dan Hak Akses Kolom
 -- ==============================================================================
@@ -80,6 +80,26 @@ CREATE TABLE IF NOT EXISTS public.glucose_logs (
 -- 6. TABEL: medication_schedules
 -- Jadwal minum obat pasien
 -- ------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.is_valid_hhmm_array(p_times text[])
+RETURNS boolean
+LANGUAGE sql
+IMMUTABLE
+SET search_path = ''
+AS $$
+  SELECT
+    p_times IS NOT NULL
+    AND cardinality(p_times) BETWEEN 1 AND 6
+    AND NOT EXISTS (
+      SELECT 1
+      FROM unnest(p_times) AS t
+      WHERE t IS NULL OR t !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+    )
+    AND cardinality(p_times) = (
+      SELECT COUNT(DISTINCT t)
+      FROM unnest(p_times) AS t
+    );
+$$;
+
 CREATE TABLE IF NOT EXISTS public.medication_schedules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
@@ -88,8 +108,12 @@ CREATE TABLE IF NOT EXISTS public.medication_schedules (
   times text[] NOT NULL DEFAULT '{}',
   start_date date NOT NULL DEFAULT CURRENT_DATE,
   end_date date,
+  stopped_at timestamptz NULL,
   created_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT chk_medication_dates CHECK (end_date IS NULL OR end_date >= start_date),
+  CONSTRAINT chk_medication_times_count CHECK (cardinality(times) BETWEEN 1 AND 6),
+  CONSTRAINT chk_medication_times_format CHECK (public.is_valid_hhmm_array(times))
 );
 
 -- ------------------------------------------------------------------------------
@@ -104,7 +128,10 @@ CREATE TABLE IF NOT EXISTS public.schedule_logs (
   due_at timestamptz NOT NULL,
   done_at timestamptz,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('done', 'missed', 'pending')),
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT fk_schedule_logs_medication FOREIGN KEY (schedule_id)
+    REFERENCES public.medication_schedules(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED,
+  CONSTRAINT uq_schedule_logs_schedule_due UNIQUE (schedule_id, due_at)
 );
 
 -- ------------------------------------------------------------------------------
@@ -268,11 +295,81 @@ GRANT SELECT ON public.profiles TO authenticated;
 
 -- Pembatasan kolom UPDATE medication_schedules: mencegah perubahan patient_id atau created_by
 REVOKE UPDATE ON public.medication_schedules FROM anon, authenticated;
-GRANT UPDATE (drug_name, dose, times, start_date, end_date) ON public.medication_schedules TO authenticated;
+GRANT UPDATE (drug_name, dose, times, start_date, end_date, stopped_at) ON public.medication_schedules TO authenticated;
+
+-- Cabut hak UPDATE pada schedule_logs (tidak ada fitur batalkan setelah ditandai selesai)
+REVOKE UPDATE ON public.schedule_logs FROM anon, authenticated;
 
 -- Pembatasan kolom UPDATE nurse_notes: hanya kolom note yang boleh diubah penulisnya
 REVOKE UPDATE ON public.nurse_notes FROM anon, authenticated;
 GRANT UPDATE (note) ON public.nurse_notes TO authenticated;
+
+-- ------------------------------------------------------------------------------
+-- TRIGGER VALIDASI & FINALISASI schedule_logs
+-- ------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.validate_and_finalize_schedule_log()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_sched record;
+  v_local_ts timestamp;
+  v_local_date date;
+  v_hhmm text;
+BEGIN
+  IF date_trunc('minute', NEW.due_at) <> NEW.due_at THEN
+    RAISE EXCEPTION 'due_at harus berada pada titik menit penuh.';
+  END IF;
+
+  IF NEW.due_at < (now() - interval '4 days') THEN
+    RAISE EXCEPTION 'Tidak dapat mencatat dosis yang sudah lewat lebih dari 4 hari.';
+  END IF;
+
+  SELECT id, patient_id, times, start_date, end_date, created_at, stopped_at
+  INTO v_sched
+  FROM public.medication_schedules
+  WHERE id = NEW.schedule_id
+    AND patient_id = NEW.patient_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Jadwal obat tidak ditemukan untuk pasien ini.';
+  END IF;
+
+  IF NEW.due_at <= v_sched.created_at THEN
+    RAISE EXCEPTION 'Dosis tidak valid karena lebih awal dari waktu pembuatan jadwal.';
+  END IF;
+
+  IF v_sched.stopped_at IS NOT NULL AND NEW.due_at >= v_sched.stopped_at THEN
+    RAISE EXCEPTION 'Jadwal obat sudah dihentikan sebelum waktu dosis ini.';
+  END IF;
+
+  v_local_ts := NEW.due_at AT TIME ZONE 'Asia/Jakarta';
+  v_local_date := v_local_ts::date;
+  v_hhmm := to_char(v_local_ts, 'HH24:MI');
+
+  IF v_local_date < v_sched.start_date
+     OR (v_sched.end_date IS NOT NULL AND v_local_date > v_sched.end_date) THEN
+    RAISE EXCEPTION 'Tanggal dosis berada di luar rentang tanggal aktif jadwal.';
+  END IF;
+
+  IF NOT (v_hhmm = ANY(v_sched.times)) THEN
+    RAISE EXCEPTION 'Jam dosis (%) tidak terdaftar pada jadwal obat.', v_hhmm;
+  END IF;
+
+  NEW.done_at := now();
+  NEW.status := 'done';
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_validate_schedule_log_insert ON public.schedule_logs;
+CREATE TRIGGER trg_validate_schedule_log_insert
+  BEFORE INSERT ON public.schedule_logs
+  FOR EACH ROW
+  EXECUTE FUNCTION public.validate_and_finalize_schedule_log();
 
 -- ------------------------------------------------------------------------------
 -- HAK AKSES FUNGSI (FUNCTION PRIVILEGES)
@@ -284,9 +381,13 @@ GRANT EXECUTE ON FUNCTION public.current_user_role() TO authenticated;
 REVOKE EXECUTE ON FUNCTION public.is_nurse() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.is_nurse() TO authenticated;
 
+REVOKE EXECUTE ON FUNCTION public.is_valid_hhmm_array(text[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_valid_hhmm_array(text[]) TO authenticated;
+
 -- Fungsi trigger hanya dijalankan otomatis oleh sistem basis data dan tidak boleh dipanggil lewat RPC/API
 REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.set_glucose_category() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.validate_and_finalize_schedule_log() FROM PUBLIC, anon, authenticated;
 
 -- ------------------------------------------------------------------------------
 -- VIEW RINGKASAN PASIEN (security_invoker = true)
@@ -316,7 +417,8 @@ SELECT
     WHEN lat.last_category = 'low' THEN 1
     WHEN lat.last_category = 'high' OR lat.high_count_last_3 >= 2 THEN 2
     ELSE 4
-  END AS priority_weight
+  END AS priority_weight,
+  COALESCE(med.missed_dose_count_3d, 0)::integer AS missed_dose_count_3d
 FROM public.profiles p
 LEFT JOIN LATERAL (
   SELECT
@@ -334,6 +436,37 @@ LEFT JOIN LATERAL (
     LIMIT 3
   ) g
 ) lat ON true
+LEFT JOIN LATERAL (
+  SELECT COUNT(*)::integer AS missed_dose_count_3d
+  FROM (
+    SELECT
+      ms.id AS schedule_id,
+      ((d::text || ' ' || t)::timestamp AT TIME ZONE 'Asia/Jakarta') AS due_at,
+      ms.created_at,
+      ms.stopped_at
+    FROM public.medication_schedules ms
+    CROSS JOIN LATERAL generate_series(
+      (now() AT TIME ZONE 'Asia/Jakarta')::date - 3,
+      (now() AT TIME ZONE 'Asia/Jakarta')::date,
+      interval '1 day'
+    ) AS gs(d)
+    CROSS JOIN LATERAL unnest(ms.times) AS t
+    WHERE ms.patient_id = p.id
+      AND gs.d::date >= ms.start_date
+      AND (ms.end_date IS NULL OR gs.d::date <= ms.end_date)
+  ) doses
+  WHERE doses.due_at > doses.created_at
+    AND (doses.stopped_at IS NULL OR doses.due_at < doses.stopped_at)
+    AND doses.due_at >= (now() - interval '72 hours')
+    AND doses.due_at < (now() - interval '60 minutes')
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.schedule_logs sl
+      WHERE sl.schedule_id = doses.schedule_id
+        AND sl.due_at = doses.due_at
+        AND sl.status = 'done'
+    )
+) med ON true
 WHERE p.role = 'patient';
 
 REVOKE ALL ON public.v_patient_overview FROM PUBLIC, anon, authenticated;
