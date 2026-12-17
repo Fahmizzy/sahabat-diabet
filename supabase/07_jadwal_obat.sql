@@ -266,21 +266,20 @@ LEFT JOIN LATERAL (
   FROM (
     SELECT
       ms.id AS schedule_id,
-      ((d::text || ' ' || t)::timestamp AT TIME ZONE 'Asia/Jakarta') AS due_at,
+      ((now() AT TIME ZONE 'Asia/Jakarta')::date - gs.n) AS dose_date,
+      ((((now() AT TIME ZONE 'Asia/Jakarta')::date - gs.n) + t::time) AT TIME ZONE 'Asia/Jakarta') AS due_at,
+      ms.start_date,
+      ms.end_date,
       ms.created_at,
       ms.stopped_at
     FROM public.medication_schedules ms
-    CROSS JOIN LATERAL generate_series(
-      (now() AT TIME ZONE 'Asia/Jakarta')::date - 3,
-      (now() AT TIME ZONE 'Asia/Jakarta')::date,
-      interval '1 day'
-    ) AS gs(d)
+    CROSS JOIN LATERAL generate_series(0, 3) AS gs(n)
     CROSS JOIN LATERAL unnest(ms.times) AS t
     WHERE ms.patient_id = p.id
-      AND gs.d::date >= ms.start_date
-      AND (ms.end_date IS NULL OR gs.d::date <= ms.end_date)
   ) doses
-  WHERE doses.due_at > doses.created_at
+  WHERE doses.dose_date >= doses.start_date
+    AND (doses.end_date IS NULL OR doses.dose_date <= doses.end_date)
+    AND doses.due_at > doses.created_at
     AND (doses.stopped_at IS NULL OR doses.due_at < doses.stopped_at)
     AND doses.due_at >= (now() - interval '72 hours')
     AND doses.due_at < (now() - interval '60 minutes')

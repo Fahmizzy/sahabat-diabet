@@ -355,15 +355,53 @@ ROLLBACK;
 ---
 
 ### Skenario 15: Fixture Verifikasi Konsistensi `v_patient_overview.missed_dose_count_3d` vs Helper JS
-*(Cocok dengan fixture pada `src/lib/doseSchedule.test.js`! Jalankan dalam `BEGIN ... ROLLBACK` sebagai superuser atau cek hasil view dengan waktu acuan yang sama)*
+*(Cocok dengan fixture pada `src/lib/doseSchedule.test.js`! Jalankan dalam `BEGIN ... ROLLBACK` sebagai superuser atau dengan impersonate Perawat)*
+
+> [!WARNING]
+> **Pengingat:** Menjalankan `SELECT ... FROM v_patient_overview` saat belum ada data jadwal pada tabel `medication_schedules` **tidak membuktikan** view bebas error maupun benar, karena subquery `LATERAL` hanya mengeksekusi perhitungan `dose_date` & `due_at` saat terdapat baris jadwal. Uji ini wajib dijalankan dengan menyisipkan jadwal nyata di dalam transaksi `BEGIN ... ROLLBACK`.
+
 ```sql
 BEGIN;
-  -- Buat jadwal uji dengan skenario identik fixture unit test (relatif terhadap hari ini):
-  -- Dosis kemarin 08:00 WIB & 20:00 WIB + 2 hari lalu 08:00 WIB & 20:00 WIB
-  -- Jika 1 dosis dicatat done dan 3 dosis belum dicatat (> 60 menit lalu, dalam 72 jam):
+  -- Buat jadwal nyata relatif terhadap tanggal hari ini di Asia/Jakarta (tanpa mengubah data permanen):
+  -- Jadwal dimulai 3 hari lalu (d_today - 3) pukul 00:00 WIB dengan 2 jam minum (08:00 & 20:00),
+  -- namun created_at diset 2 hari lalu (d_today - 2) pukul 12:00 WIB agar dosis hari pertama & pagi ke-2 diabaikan,
+  -- dan stopped_at diset hari ini pukul 00:00 WIB agar dosis hari ini tidak ikut dihitung.
+  -- Hasil: hanya ada 4 dosis valid dalam 72 jam terakhir (d_today-2 20:00, d_today-1 08:00, d_today-1 20:00, dan jika 1 sudah 'done' -> tersisa 3 terlewat).
+  WITH wib AS (
+    SELECT (now() AT TIME ZONE 'Asia/Jakarta')::date AS d_today
+  ),
+  new_sched AS (
+    INSERT INTO public.medication_schedules (
+      patient_id, drug_name, dose, times, start_date, end_date, created_by, created_at, stopped_at
+    )
+    SELECT
+      '<UUID_PASIEN_A>',
+      'Metformin Fixture',
+      '500 mg',
+      ARRAY['08:00', '20:00'],
+      wib.d_today - 3,
+      wib.d_today + 2,
+      '<UUID_PERAWAT_1>',
+      ((wib.d_today - 2) + time '12:00') AT TIME ZONE 'Asia/Jakarta',
+      (wib.d_today + time '00:00') AT TIME ZONE 'Asia/Jakarta'
+    FROM wib
+    RETURNING id, patient_id, start_date
+  )
+  -- Catat 1 dosis sebagai 'done' (mis. dosis d_today - 2 pukul 20:00 WIB)
+  INSERT INTO public.schedule_logs (patient_id, schedule_type, schedule_id, due_at)
+  SELECT
+    ns.patient_id,
+    'medication',
+    ns.id,
+    (((ns.start_date + 1) + time '20:00') AT TIME ZONE 'Asia/Jakarta')
+  FROM new_sched ns;
+
+  -- Uji kueri view sebagai Perawat 1 (atau langsung sebagai superuser)
   SELECT patient_id, full_name, missed_dose_count_3d
   FROM public.v_patient_overview
-  WHERE patient_id = '<UUID_PASIEN_UJI>';
+  WHERE patient_id = '<UUID_PASIEN_A>';
 ROLLBACK;
 ```
-- **Hasil yang diharapkan:** Angka `missed_dose_count_3d` di `v_patient_overview` harus sama persis dengan jumlah dosis terlewat yang dihitung oleh `countMissedDoses72h()` pada `src/lib/doseSchedule.js` (pada fixture test: **3** dosis terlewat).
+- **Hasil yang diharapkan:**  
+  1. Kueri berjalan **tanpa error** `invalid input syntax for type timestamp`.
+  2. Jika Pasien A sebelumnya belum punya jadwal lain, kolom `missed_dose_count_3d` bernilai tepat **2** (atau **3** jika `d_today - 2 08:00` juga masuk dan belum dicatat; cocokkan dengan `countMissedDoses72h()` di `src/lib/doseSchedule.js` dengan input yang sama).
