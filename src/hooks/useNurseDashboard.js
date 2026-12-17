@@ -1,98 +1,141 @@
 // src/hooks/useNurseDashboard.js
-// Hook untuk data dashboard perawat: penugasan, profil pasien, dan log glukosa 30 hari
-import { useState, useEffect, useCallback } from 'react'
+// Hook untuk mengambil daftar ringkasan seluruh pasien terdaftar dari view `public.v_patient_overview`
+// Mendukung pencarian nama aman (escape % dan _), pengurutan prioritas, dan paginasi 25 per halaman
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from './useAuth'
-import { evaluatePatientRisk, getRiskPriorityWeight } from '../lib/riskRules'
+import { mapPatientRisk } from '../lib/riskRules'
 
-export function useNurseDashboard() {
+export const PATIENTS_PAGE_SIZE = 25
+
+/**
+ * Mengamankan karakter wildcard SQL LIKE/ILIKE (%, _, \) dari input pencarian pengguna
+ * @param {string} value
+ * @returns {string}
+ */
+export function escapeIlikePattern(value) {
+  return value.replace(/[\\%_]/g, '\\$&')
+}
+
+export function useNurseDashboard({ page = 1, searchQuery = '', pageSize = PATIENTS_PAGE_SIZE } = {}) {
   const { user } = useAuth()
   const [patients, setPatients] = useState([])
+  const [totalCount, setTotalCount] = useState(0)
+  const [referenceRanges, setReferenceRanges] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const mountedRef = useRef(true)
+  const fetchIdRef = useRef(0)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  // Ambil tabel rujukan target kendali satu kali untuk menampilkan label resmi kategori
+  useEffect(() => {
+    async function loadReferenceRanges() {
+      try {
+        const { data } = await supabase
+          .from('glucose_reference_ranges')
+          .select('test_type, category, label')
+          .eq('purpose', 'control_target')
+
+        if (data && mountedRef.current) {
+          setReferenceRanges(data)
+        }
+      } catch {
+        // Abaikan; CategoryBadge memiliki fallback label Indonesia
+      }
+    }
+    loadReferenceRanges()
+  }, [])
+
   const fetchDashboardData = useCallback(async () => {
     if (!user) return
+
+    const currentFetchId = ++fetchIdRef.current
 
     try {
       setLoading(true)
       setError(null)
 
-      // 1. Ambil semua penugasan perawat saat ini
-      const { data: assignments, error: assignError } = await supabase
-        .from('patient_nurse')
-        .select('patient_id')
-        .eq('nurse_id', user.id)
+      const trimmedSearch = searchQuery.trim()
+      const safePage = Math.max(1, page)
+      const from = (safePage - 1) * pageSize
+      const to = from + pageSize - 1
 
-      if (assignError) throw assignError
-      if (!assignments || assignments.length === 0) {
-        setPatients([])
-        setLoading(false)
-        return
+      // Query langsung ke view `v_patient_overview` (security_invoker = true, patuh RLS)
+      let query = supabase
+        .from('v_patient_overview')
+        .select(
+          'patient_id, full_name, last_value, last_test_type, last_category, last_measured_at, risk_level, priority_weight',
+          { count: 'exact' }
+        )
+
+      if (trimmedSearch) {
+        const escaped = escapeIlikePattern(trimmedSearch)
+        query = query.ilike('full_name', `%${escaped}%`)
       }
 
-      const patientIds = assignments.map((a) => a.patient_id)
+      query = query
+        .order('priority_weight', { ascending: true })
+        .order('full_name', { ascending: true, nullsFirst: false })
+        .range(from, to)
 
-      // 2. Ambil profil semua pasien yang ditugaskan
-      const { data: profiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select('id, full_name, phone')
-        .in('id', patientIds)
+      const { data, count, error: queryError } = await query
 
-      if (profilesError) throw profilesError
+      if (queryError) throw queryError
 
-      // 3. Ambil log glukosa 30 hari terakhir untuk SEMUA pasien dalam satu kueri .in()
-      // TODO: PostgREST membatasi baris per permintaan (default 1000). Jika jumlah pasien
-      //       banyak, perlu paginasi atau Edge Function terpisah. Saat ini aman untuk prototipe.
-      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+      if (currentFetchId !== fetchIdRef.current || !mountedRef.current) return
 
-      const { data: allLogs, error: logsError } = await supabase
-        .from('glucose_logs')
-        .select('id, patient_id, value_mgdl, test_type, category, measured_at')
-        .in('patient_id', patientIds)
-        .gte('measured_at', thirtyDaysAgo)
-        .order('measured_at', { ascending: false })
-
-      if (logsError) throw logsError
-
-      // 4. Kelompokkan log per pasien di sisi klien
-      const logsByPatient = {}
-      ;(allLogs || []).forEach((log) => {
-        if (!logsByPatient[log.patient_id]) {
-          logsByPatient[log.patient_id] = []
-        }
-        logsByPatient[log.patient_id].push(log)
-      })
-
-      // 5. Hitung status risiko setiap pasien di klien
-      const enrichedPatients = (profiles || []).map((profile) => {
-        const logs = logsByPatient[profile.id] || []
-        const risk = evaluatePatientRisk(logs)
-        return { ...profile, logs, risk }
-      })
-
-      // 6. Urutkan berdasarkan prioritas risiko (tinggi → perhatian → belum mencatat → tidak ada)
-      enrichedPatients.sort(
-        (a, b) =>
-          getRiskPriorityWeight(a.risk.level) - getRiskPriorityWeight(b.risk.level)
-      )
+      const enrichedPatients = (data || []).map((row) => ({
+        ...row,
+        id: row.patient_id,
+        risk: mapPatientRisk(row),
+      }))
 
       setPatients(enrichedPatients)
+      setTotalCount(count || 0)
     } catch {
-      setError('Gagal memuat data dashboard. Silakan periksa koneksi Anda.')
+      if (currentFetchId === fetchIdRef.current && mountedRef.current) {
+        setError('Gagal memuat data pasien. Silakan periksa koneksi Anda.')
+      }
     } finally {
-      setLoading(false)
+      if (currentFetchId === fetchIdRef.current && mountedRef.current) {
+        setLoading(false)
+      }
     }
-  }, [user])
+  }, [user, page, pageSize, searchQuery])
 
   useEffect(() => {
     fetchDashboardData()
   }, [fetchDashboardData])
 
+  // Helper mengambil label kategori dari database glucose_reference_ranges
+  const getCategoryLabel = useCallback(
+    (testType, category) => {
+      if (!category) return ''
+      const matched = referenceRanges.find(
+        (r) => r.test_type === testType && r.category === category
+      )
+      return matched?.label || ''
+    },
+    [referenceRanges]
+  )
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
+
   return {
     patients,
+    totalCount,
+    totalPages,
     loading,
     error,
     refresh: fetchDashboardData,
+    getCategoryLabel,
   }
 }

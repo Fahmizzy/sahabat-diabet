@@ -147,9 +147,15 @@ export function AuthProvider({ children }) {
 
   // Fungsi Registrasi (Sign Up)
   // Selalu mendaftar sebagai pasien tanpa mengirim parameter role ke auth metadata
-  const signUp = async ({ email, password, full_name, phone }) => {
-    // consent_at dicatat saat pengguna menyetujui checkbox dan mengirim form
-    // CATATAN: consent_at hanya catatan riwayat persetujuan, bukan penentu keamanan
+  const signUp = async ({
+    email,
+    password,
+    full_name,
+    phone,
+    consent_version = 'v2-akses-perawat-setara',
+  }) => {
+    // consent_at dan consent_version dicatat saat pengguna menyetujui checkbox dan mengirim form
+    // CATATAN: metadata persetujuan hanya catatan riwayat persetujuan, bukan penentu keamanan
     const consent_at = new Date().toISOString()
 
     const { data, error } = await supabase.auth.signUp({
@@ -160,6 +166,7 @@ export function AuthProvider({ children }) {
           full_name: full_name.trim(),
           phone: phone ? phone.trim() : null,
           consent_at,
+          consent_version,
         },
       },
     })

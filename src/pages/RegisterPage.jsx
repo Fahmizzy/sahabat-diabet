@@ -63,6 +63,7 @@ function RegisterPage() {
         password,
         full_name: fullName,
         phone,
+        consent_version: 'v2-akses-perawat-setara',
       })
 
       // Jika pendaftaran berhasil tetapi Supabase mengaktifkan konfirmasi email (tidak langsung ada session)
@@ -232,7 +233,7 @@ function RegisterPage() {
                 className="mt-1 w-5 h-5 min-w-[20px] rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
               />
               <span className="text-sm sm:text-base text-slate-700 leading-snug">
-                Saya menyetujui data kesehatan saya dicatat dan digunakan untuk pemantauan perawatan. Data ini bersifat pribadi dan ini adalah aplikasi prototipe.
+                Saya menyetujui data kesehatan saya dicatat dan dapat dilihat oleh seluruh perawat terdaftar di aplikasi ini untuk keperluan pemantauan. Data ini bersifat pribadi dan ini adalah aplikasi prototipe.
               </span>
             </label>
           </div>

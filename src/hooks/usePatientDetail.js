@@ -39,12 +39,13 @@ export function usePatientDetail(patientId) {
       setError(null)
       setNotFound(false)
 
-      // 2. Ambil profil pasien dengan .maybeSingle()
-      //    Jika bukan pasien tugas (diblokir RLS) atau ID tidak ada, data null
+      // 2. Ambil profil pasien dengan filter role = 'patient' dan .maybeSingle()
+      //    Agar UUID yang tidak ada atau bukan milik pasien menghasilkan null
       const { data: profileData, error: profileErr } = await supabase
         .from('profiles')
         .select('id, full_name, phone, role, created_at')
         .eq('id', patientId)
+        .eq('role', 'patient')
         .maybeSingle()
 
       if (profileErr) throw profileErr

@@ -117,6 +117,13 @@ function NurseNotesList({
           {notes.map((item) => {
             const isMine = item.nurse_id === currentUserId
             const isDeleting = deletingId === item.id
+            const authorLabel = item.nurse_name
+              ? isMine
+                ? `${item.nurse_name} (Anda)`
+                : item.nurse_name
+              : isMine
+                ? 'Anda'
+                : 'Perawat'
 
             return (
               <div
@@ -124,9 +131,9 @@ function NurseNotesList({
                 className="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition duration-150 space-y-2"
               >
                 <div className="flex items-center justify-between text-xs text-slate-500 border-b border-slate-100 pb-2">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-semibold text-slate-700">
-                      {isMine ? 'Anda' : 'Perawat'}
+                      {authorLabel}
                     </span>
                     <span>•</span>
                     <span>{formatDateTimeIndonesian(item.created_at)}</span>

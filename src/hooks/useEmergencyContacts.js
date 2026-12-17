@@ -15,7 +15,7 @@ export function useEmergencyContacts() {
 
       // Keamanan data dikendalikan penuh oleh Row Level Security (RLS):
       // Pasien hanya dapat membaca kontak umum (patient_id IS NULL) dan kontak miliknya.
-      // Perawat dapat membaca kontak umum dan kontak milik pasien binaannya.
+      // Perawat dapat membaca seluruh kontak darurat.
       const { data, error: queryError } = await supabase
         .from('emergency_contacts')
         .select('id, name, phone, whatsapp, type, patient_id, created_at')

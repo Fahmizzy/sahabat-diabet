@@ -46,10 +46,33 @@ export function useNurseNotes(patientId) {
 
       if (queryError) throw queryError
 
+      // Ambil nama penulis perawat dari tabel profiles (diizinkan oleh RLS untuk role 'nurse')
+      const notesList = data || []
+      const uniqueNurseIds = [...new Set(notesList.map((n) => n.nurse_id).filter(Boolean))]
+      let nurseNameMap = {}
+
+      if (uniqueNurseIds.length > 0) {
+        const { data: nurseProfiles } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', uniqueNurseIds)
+
+        if (nurseProfiles) {
+          nurseNameMap = Object.fromEntries(
+            nurseProfiles.map((p) => [p.id, p.full_name?.trim() || ''])
+          )
+        }
+      }
+
       // Abaikan respons usang jika patientId sudah berubah
       if (currentFetchId !== fetchIdRef.current || !mountedRef.current) return
 
-      setNotes(data || [])
+      setNotes(
+        notesList.map((item) => ({
+          ...item,
+          nurse_name: nurseNameMap[item.nurse_id] || '',
+        }))
+      )
     } catch {
       if (currentFetchId === fetchIdRef.current && mountedRef.current) {
         setError('Gagal memuat catatan perawat. Silakan periksa koneksi Anda.')

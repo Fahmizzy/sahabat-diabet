@@ -148,12 +148,13 @@ function HomePage() {
                   key={item.id}
                   className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl"
                 >
+                  <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+                    <span className="font-semibold text-slate-700">Perawat</span>
+                    <span>{formatDateTimeIndonesian(item.created_at)}</span>
+                  </div>
                   <p className="text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed">
                     {item.note}
                   </p>
-                  <span className="block mt-2 text-[11px] text-slate-400">
-                    {formatDateTimeIndonesian(item.created_at)}
-                  </span>
                 </div>
               ))}
             </div>

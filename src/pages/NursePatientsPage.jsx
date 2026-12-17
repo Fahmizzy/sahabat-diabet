@@ -1,22 +1,33 @@
 // src/pages/NursePatientsPage.jsx
-// Halaman Daftar Pasien Tugas Perawat (/perawat/pasien)
-import { useState, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+// Halaman Daftar Pasien Terdaftar (/perawat/pasien)
+import { useState, useEffect } from 'react'
 import { useNurseDashboard } from '../hooks/useNurseDashboard'
 import NurseTopbar from '../components/NurseTopbar'
-import PatientRiskBadge from '../components/PatientRiskBadge'
-import CategoryBadge from '../components/CategoryBadge'
-import { formatDateTimeIndonesian } from '../hooks/useGlucose'
+import { PatientOverviewCard, PaginationBar } from '../components/PatientOverviewCard'
 
 function NursePatientsPage() {
-  const { patients, loading, error, refresh } = useNurseDashboard()
-  const [searchQuery, setSearchQuery] = useState('')
+  const [page, setPage] = useState(1)
+  const [searchInput, setSearchInput] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
 
-  const filteredPatients = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    if (!q) return patients
-    return patients.filter((p) => (p.full_name || '').toLowerCase().includes(q))
-  }, [patients, searchQuery])
+  // Debounce pencarian 250ms sebelum melakukan query ke server
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput)
+      setPage(1)
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
+  const {
+    patients,
+    totalCount,
+    totalPages,
+    loading,
+    error,
+    refresh,
+    getCategoryLabel,
+  } = useNurseDashboard({ page, searchQuery: debouncedSearch })
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -26,10 +37,10 @@ function NursePatientsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900">
-              Daftar Pasien Binaan
+              Daftar Pasien Terdaftar
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Seluruh pasien diabetes melitus yang ditugaskan kepada Anda
+              Seluruh pasien diabetes melitus yang terdaftar di sistem
             </p>
           </div>
 
@@ -55,9 +66,10 @@ function NursePatientsPage() {
           </span>
           <input
             type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Cari nama pasien..."
+            aria-label="Cari nama pasien"
             className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-base text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
           />
         </div>
@@ -82,46 +94,32 @@ function NursePatientsPage() {
 
         {!loading && !error && (
           <div className="space-y-3">
-            {filteredPatients.length > 0 ? (
-              filteredPatients.map((patient) => {
-                const { id, full_name, risk } = patient
-                const lastLog = risk.lastLog
+            <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-800 font-medium">
+              ℹ️ Penandaan ini membantu prioritas pemantauan dan bukan diagnosis.
+            </div>
 
-                return (
-                  <Link
-                    key={id}
-                    to={`/perawat/pasien/${id}`}
-                    className="block bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:border-indigo-300 hover:shadow-md transition duration-150 group"
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-1.5">
-                      <h2 className="text-base font-bold text-slate-900 group-hover:text-indigo-800 transition">
-                        {full_name || 'Pasien Tanpa Nama'}
-                      </h2>
-                      <PatientRiskBadge level={risk.level} />
-                    </div>
-
-                    <p className="text-xs text-slate-500 mb-2 italic">{risk.reason}</p>
-
-                    {lastLog ? (
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                        <span className="font-bold text-slate-800">{lastLog.value_mgdl} mg/dL</span>
-                        <span>{lastLog.test_type === 'preprandial' ? 'Sebelum makan' : 'Setelah makan'}</span>
-                        <CategoryBadge category={lastLog.category} label={lastLog.category} size="xs" />
-                        <span>• {formatDateTimeIndonesian(lastLog.measured_at)}</span>
-                      </div>
-                    ) : (
-                      <p className="text-xs text-slate-400 italic">Tidak ada catatan dalam 30 hari</p>
-                    )}
-                  </Link>
-                )
-              })
+            {patients.length > 0 ? (
+              patients.map((patient) => (
+                <PatientOverviewCard
+                  key={patient.patient_id}
+                  patient={patient}
+                  getCategoryLabel={getCategoryLabel}
+                />
+              ))
             ) : (
               <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm text-sm text-slate-500">
-                {searchQuery
+                {debouncedSearch.trim()
                   ? 'Tidak ada pasien yang cocok dengan pencarian nama tersebut.'
-                  : 'Belum ada pasien yang ditugaskan kepada Anda.'}
+                  : 'Belum ada pasien terdaftar.'}
               </div>
             )}
+
+            <PaginationBar
+              page={page}
+              totalPages={totalPages}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
           </div>
         )}
       </main>

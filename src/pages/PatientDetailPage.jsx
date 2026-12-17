@@ -46,7 +46,7 @@ function PatientDetailPage() {
             </div>
             <h1 className="text-xl font-black text-slate-900">Pasien tidak ditemukan</h1>
             <p className="text-sm text-slate-600">
-              Data pasien tidak tersedia atau Anda tidak ditugaskan untuk merawat pasien ini.
+              Data pasien tidak ditemukan atau tautan tidak valid.
             </p>
             <Link
               to="/perawat/pasien"
@@ -77,7 +77,7 @@ function PatientDetailPage() {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
             </svg>
-            <span>Daftar Pasien Binaan</span>
+            <span>Daftar Pasien</span>
           </Link>
         </div>
 
@@ -92,7 +92,7 @@ function PatientDetailPage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <span className="inline-block px-2.5 py-0.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full mb-1">
-                Pasien Binaan
+                Pasien Terdaftar
               </span>
               <h1 id="patient-profile-heading" className="text-2xl font-black text-slate-900">
                 {profile?.full_name || 'Pasien Tanpa Nama'}

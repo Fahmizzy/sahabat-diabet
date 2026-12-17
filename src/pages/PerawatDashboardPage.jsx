@@ -1,21 +1,40 @@
 // src/pages/PerawatDashboardPage.jsx
-// Halaman Dashboard Perawat (/perawat) — daftar pasien tugas dengan status risiko
-import { Link } from 'react-router-dom'
+// Halaman Dashboard Perawat (/perawat) — memantau seluruh pasien terdaftar berdasarkan prioritas risiko
+import { useState, useEffect } from 'react'
 import { useNurseDashboard } from '../hooks/useNurseDashboard'
 import { useAuth } from '../hooks/useAuth'
 import NurseTopbar from '../components/NurseTopbar'
-import CategoryBadge from '../components/CategoryBadge'
-import PatientRiskBadge from '../components/PatientRiskBadge'
-import { formatDateTimeIndonesian } from '../hooks/useGlucose'
+import { PatientOverviewCard, PaginationBar } from '../components/PatientOverviewCard'
 import { RISK_LEVELS } from '../lib/riskRules'
 
 function PerawatDashboardPage() {
   const { profile } = useAuth()
-  const { patients, loading, error, refresh } = useNurseDashboard()
+  const [page, setPage] = useState(1)
+  const [searchInput, setSearchInput] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+
+  // Debounce pencarian 250ms agar tidak membanjiri query database saat mengetik
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput)
+      setPage(1)
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
+  const {
+    patients,
+    totalCount,
+    totalPages,
+    loading,
+    error,
+    refresh,
+    getCategoryLabel,
+  } = useNurseDashboard({ page, searchQuery: debouncedSearch })
 
   const nurseName = profile?.full_name?.trim() || 'Perawat'
 
-  // Pisahkan pasien yang perlu disorot dari yang tidak ada penanda
+  // Pisahkan pasien yang perlu perhatian dari yang tidak ada penanda pada halaman aktif
   const flaggedPatients = patients.filter((p) => p.risk.level !== RISK_LEVELS.NONE)
   const normalPatients = patients.filter((p) => p.risk.level === RISK_LEVELS.NONE)
 
@@ -35,7 +54,11 @@ function PerawatDashboardPage() {
                 Selamat bertugas, {nurseName}
               </h1>
               <p className="text-sm text-slate-600 mt-1">
-                {loading ? '...' : `${patients.length} pasien tugas`}
+                {loading
+                  ? '...'
+                  : debouncedSearch.trim()
+                    ? `${totalCount} hasil pencarian pasien`
+                    : `${totalCount} pasien terdaftar`}
               </p>
             </div>
 
@@ -52,6 +75,23 @@ function PerawatDashboardPage() {
               Segarkan
             </button>
           </div>
+        </div>
+
+        {/* Input Pencarian Nama Pasien */}
+        <div className="relative">
+          <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Cari nama pasien..."
+            aria-label="Cari nama pasien"
+            className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-base text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+          />
         </div>
 
         {/* Error State */}
@@ -87,7 +127,11 @@ function PerawatDashboardPage() {
                 </h2>
                 <div className="space-y-3">
                   {flaggedPatients.map((p) => (
-                    <PatientCard key={p.id} patient={p} />
+                    <PatientOverviewCard
+                      key={p.patient_id}
+                      patient={p}
+                      getCategoryLabel={getCategoryLabel}
+                    />
                   ))}
                 </div>
               </section>
@@ -101,7 +145,11 @@ function PerawatDashboardPage() {
                 </h2>
                 <div className="space-y-3">
                   {normalPatients.map((p) => (
-                    <PatientCard key={p.id} patient={p} />
+                    <PatientOverviewCard
+                      key={p.patient_id}
+                      patient={p}
+                      getCategoryLabel={getCategoryLabel}
+                    />
                   ))}
                 </div>
               </section>
@@ -109,52 +157,22 @@ function PerawatDashboardPage() {
 
             {patients.length === 0 && (
               <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm text-sm text-slate-500">
-                Belum ada pasien yang ditugaskan kepada Anda.
+                {debouncedSearch.trim()
+                  ? 'Tidak ada pasien yang cocok dengan pencarian nama tersebut.'
+                  : 'Belum ada pasien terdaftar.'}
               </div>
             )}
+
+            <PaginationBar
+              page={page}
+              totalPages={totalPages}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
           </>
         )}
       </main>
     </div>
-  )
-}
-
-// Sub-komponen kartu pasien di dashboard
-function PatientCard({ patient }) {
-  const { id, full_name, risk } = patient
-  const lastLog = risk.lastLog
-
-  return (
-    <Link
-      to={`/perawat/pasien/${id}`}
-      className="block bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:border-indigo-300 hover:shadow-md transition duration-150 group"
-    >
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-800 transition">
-          {full_name || 'Pasien Tanpa Nama'}
-        </h3>
-        <PatientRiskBadge level={risk.level} />
-      </div>
-
-      <p className="text-xs text-slate-600 mb-2.5 italic">{risk.reason}</p>
-
-      {lastLog ? (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span className="font-bold text-slate-800 text-sm">{lastLog.value_mgdl} mg/dL</span>
-          <span>{lastLog.test_type === 'preprandial' ? 'Sebelum makan' : 'Setelah makan'}</span>
-          <CategoryBadge category={lastLog.category} label={lastLog.category} size="xs" />
-          <span>• {formatDateTimeIndonesian(lastLog.measured_at)}</span>
-        </div>
-      ) : (
-        <p className="text-xs text-slate-400 italic">Tidak ada catatan dalam 30 hari</p>
-      )}
-
-      {risk.lastLogDate && risk.level === RISK_LEVELS.NO_DATA && (
-        <p className="text-xs text-slate-500 mt-1">
-          Catatan terakhir: {formatDateTimeIndonesian(risk.lastLogDate)}
-        </p>
-      )}
-    </Link>
   )
 }
 
