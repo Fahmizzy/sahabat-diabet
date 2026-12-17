@@ -14,6 +14,7 @@ export function PatientOverviewCard({ patient, getCategoryLabel }) {
     last_test_type,
     last_category,
     last_measured_at,
+    missed_dose_count_3d,
     risk,
   } = patient
 
@@ -51,6 +52,12 @@ export function PatientOverviewCard({ patient, getCategoryLabel }) {
         <p className="text-xs text-slate-500 mt-1">
           Catatan terakhir: {formatDateTimeIndonesian(last_measured_at)}
         </p>
+      )}
+
+      {missed_dose_count_3d > 0 && (
+        <div className="mt-2 inline-flex items-center px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+          Obat terlewat: {missed_dose_count_3d} dosis (3 hari)
+        </div>
       )}
     </Link>
   )

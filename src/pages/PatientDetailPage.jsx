@@ -4,6 +4,8 @@ import { useParams, Link } from 'react-router-dom'
 import { usePatientDetail } from '../hooks/usePatientDetail'
 import { usePatientGlucose } from '../hooks/usePatientGlucose'
 import { useNurseNotes } from '../hooks/useNurseNotes'
+import { useNurseMedications } from '../hooks/useNurseMedications'
+import { calculateAdherenceSummary } from '../lib/doseSchedule'
 import NurseTopbar from '../components/NurseTopbar'
 import GlucoseChart from '../components/GlucoseChart'
 import GlucoseHistory from '../components/GlucoseHistory'
@@ -33,6 +35,14 @@ function PatientDetailPage() {
     deleteNote,
     currentUserId,
   } = useNurseNotes(id)
+
+  const {
+    schedules: medSchedules,
+    logs: medLogs,
+    loading: loadingMedSummary,
+  } = useNurseMedications(id)
+
+  const adherenceSummary = calculateAdherenceSummary(medSchedules, medLogs, 7)
 
   // Status jika pasien tidak ditemukan atau format UUID tidak valid
   if (!loadingPatient && (notFound || !profile)) {
@@ -165,6 +175,64 @@ function PatientDetailPage() {
               </p>
             )}
           </div>
+        </section>
+
+        {/* 1b. Ringkasan Kepatuhan Minum Obat (7 Hari) + Tautan Kelola Jadwal */}
+        <section
+          aria-labelledby="medication-adherence-heading"
+          className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 id="medication-adherence-heading" className="text-lg font-bold text-slate-900">
+                Kepatuhan Minum Obat (7 Hari)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Ringkasan laporan mandiri pasien selama 7 hari terakhir
+              </p>
+            </div>
+            <Link
+              to={`/perawat/pasien/${id}/jadwal`}
+              className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold rounded-xl transition shadow-sm"
+            >
+              Kelola Jadwal →
+            </Link>
+          </div>
+
+          {loadingMedSummary ? (
+            <p className="text-sm text-slate-500">Memuat ringkasan kepatuhan...</p>
+          ) : adherenceSummary.totalScheduled === 0 ? (
+            <p className="text-sm text-slate-500 italic bg-slate-50 p-3 rounded-xl border border-slate-100">
+              Belum ada dosis terjadwal dalam 7 hari terakhir.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span className="text-xs text-slate-500 block">Kepatuhan</span>
+                <span className="text-lg font-bold text-slate-900">
+                  {adherenceSummary.percentage}% ({adherenceSummary.totalDone}/{adherenceSummary.totalScheduled})
+                </span>
+              </div>
+              <div className="bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+                <span className="text-xs text-emerald-800 block">Tepat Waktu</span>
+                <span className="text-lg font-bold text-emerald-900">
+                  {adherenceSummary.doneOnTime} dosis
+                </span>
+              </div>
+              <div className="bg-amber-50 p-3 rounded-xl border border-amber-100">
+                <span className="text-xs text-amber-800 block">Dicatat Terlambat</span>
+                <span className="text-lg font-bold text-amber-900">
+                  {adherenceSummary.doneLate} dosis
+                </span>
+              </div>
+              <div className="bg-rose-50 p-3 rounded-xl border border-rose-100">
+                <span className="text-xs text-rose-800 block">Terlewat</span>
+                <span className="text-lg font-bold text-rose-900">
+                  {adherenceSummary.missed} dosis
+                </span>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* 2. Grafik Tren Gula Darah Pasien (Hanya Baca) */}

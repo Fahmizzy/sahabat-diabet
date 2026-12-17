@@ -16,6 +16,8 @@ import ArticleDetailPage from './pages/ArticleDetailPage.jsx'
 import EmergencyPage from './pages/EmergencyPage.jsx'
 import NursePatientsPage from './pages/NursePatientsPage.jsx'
 import PatientDetailPage from './pages/PatientDetailPage.jsx'
+import SchedulePage from './pages/SchedulePage.jsx'
+import NursePatientSchedulePage from './pages/NursePatientSchedulePage.jsx'
 
 function App() {
   return (
@@ -77,6 +79,14 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/jadwal"
+              element={
+                <ProtectedRoute allowedRoles={['patient']}>
+                  <SchedulePage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Rute Khusus Perawat (hanya role 'nurse') */}
             <Route
@@ -100,6 +110,14 @@ function App() {
               element={
                 <ProtectedRoute allowedRoles={['nurse']}>
                   <PatientDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/perawat/pasien/:id/jadwal"
+              element={
+                <ProtectedRoute allowedRoles={['nurse']}>
+                  <NursePatientSchedulePage />
                 </ProtectedRoute>
               }
             />

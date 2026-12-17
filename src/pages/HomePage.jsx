@@ -4,6 +4,13 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useGlucose, formatDateTimeIndonesian } from '../hooks/useGlucose'
 import { usePatientNurseNotes } from '../hooks/useNurseNotes'
+import { useMedicationSchedules } from '../hooks/useMedicationSchedules'
+import {
+  generateDailyDoses,
+  getJakartaDateString,
+  getNextDose,
+  summarizeDailyDoses,
+} from '../lib/doseSchedule'
 import CategoryBadge from '../components/CategoryBadge'
 import BottomNavbar from '../components/BottomNavbar'
 
@@ -14,6 +21,14 @@ function HomePage() {
 
   // Ambil catatan dari perawat untuk tampilan beranda (maksimal 3 terbaru)
   const { notes: nurseNotes, loading: loadingNotes } = usePatientNurseNotes(user?.id)
+
+  // Ambil jadwal obat pasien untuk kartu ringkasan "Obat berikutnya"
+  const { schedules, logs: medLogs, loading: loadingMeds } = useMedicationSchedules()
+  const now = new Date()
+  const todayWib = getJakartaDateString(now)
+  const todayDoses = generateDailyDoses(schedules, medLogs, todayWib, now)
+  const dailySummary = summarizeDailyDoses(todayDoses)
+  const nextDose = getNextDose(schedules, medLogs, now)
 
   // Nama pasien dari profil (fallback ke sapaan umum jika kosong)
   const patientName = profile?.full_name?.trim() || 'Pasien'
@@ -124,6 +139,77 @@ function HomePage() {
             >
               + Catat Gula Darah Baru
             </Link>
+          )}
+        </div>
+
+        {/* Kartu Obat Berikutnya & Ringkasan Dosis Hari Ini */}
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-bold text-slate-900">
+              Obat Berikutnya
+            </h2>
+            <Link
+              to="/jadwal"
+              className="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 underline"
+            >
+              Lihat Jadwal →
+            </Link>
+          </div>
+
+          {loadingMeds ? (
+            <div className="py-5 text-center text-slate-400 text-sm">
+              Memeriksa jadwal obat...
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Ringkasan x dari y dosis hari ini */}
+              {dailySummary.total > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                  <span className="font-semibold text-slate-800">
+                    {dailySummary.doneCount} dari {dailySummary.total} dosis hari ini
+                  </span>
+                  {dailySummary.lateCount > 0 && (
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-900 border border-rose-300">
+                      {dailySummary.lateCount} terlambat
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {nextDose ? (
+                <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wide text-emerald-800">
+                      Pukul {nextDose.time} WIB {nextDose.isTomorrow ? '(besok)' : ''}
+                    </span>
+                    {nextDose.status === 'late' && (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-900 border border-rose-300">
+                        Terlambat
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-lg font-bold text-slate-900 break-words">
+                    {nextDose.drug_name}
+                  </p>
+                  <p className="text-sm text-slate-700 break-words">
+                    {nextDose.dose}
+                  </p>
+                </div>
+              ) : (
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-600 text-center">
+                  {dailySummary.total > 0
+                    ? 'Seluruh dosis obat hari ini sudah ditandai selesai.'
+                    : 'Belum ada jadwal minum obat aktif.'}
+                </div>
+              )}
+
+              <Link
+                to="/jadwal"
+                className="inline-flex items-center justify-center min-h-[44px] w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base rounded-xl transition duration-150 shadow-sm"
+              >
+                Buka Jadwal Minum Obat
+              </Link>
+            </div>
           )}
         </div>
 

@@ -72,7 +72,7 @@ export function useNurseDashboard({ page = 1, searchQuery = '', pageSize = PATIE
       let query = supabase
         .from('v_patient_overview')
         .select(
-          'patient_id, full_name, last_value, last_test_type, last_category, last_measured_at, risk_level, priority_weight',
+          'patient_id, full_name, last_value, last_test_type, last_category, last_measured_at, risk_level, priority_weight, missed_dose_count_3d',
           { count: 'exact' }
         )
 
