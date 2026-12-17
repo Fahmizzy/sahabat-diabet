@@ -30,7 +30,7 @@ Membantu pasien diabetes melitus menjalani pemantauan mandiri di rumah dengan me
 ### F4. Deteksi dini risiko dan tindak lanjut
 - Perawat menjadi penghubung antara data pasien di rumah dan rumah sakit.
 - Dashboard perawat: daftar pasien, penanda pasien berisiko berbasis data glukosa (rendah, tinggi, belum mencatat) atau jadwal obat yang terlewat.
-- Edukasi dan rujukan tanda bahaya hipoglikemia/hiperglikemia serta kapan ke fasilitas kesehatan (*TODO: detail klinis menunggu pedoman terverifikasi dari pembimbing*).
+- Edukasi dan rujukan tanda bahaya hipoglikemia/hiperglikemia serta kapan ke fasilitas kesehatan: sebagian sudah bersumber dari PNPK DM Tipe 2 Dewasa 2026 (definisi dan gejala hipoglikemia hal. 71, 145; krisis hiperglikemia KAD/SHH membutuhkan perawatan rumah sakit hal. 16, 71, 136), sedangkan rincian "kapan ke fasilitas kesehatan" bagi pasien dan gejala klasik hiperglikemia masih tertunda menunggu tinjauan pembimbing.
 - Kontak darurat: tombol telepon (`tel:`) dan WhatsApp (`wa.me`) ke perawat dan rumah sakit.
 - Perawat dapat meninggalkan catatan tindak lanjut untuk pasien.
 

@@ -22,6 +22,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Dokumen sumber referensi PDF (tidak di-commit ke Git)
+docs/sumber/*.pdf
+
 # Editor
 .vscode/
 .idea/
