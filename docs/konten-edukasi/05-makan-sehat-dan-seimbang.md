@@ -1,10 +1,8 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Pengaturan Makan Sehat untuk Penyandang Diabetes
+## Makan Sehat dan Seimbang
 
 Pengaturan pola makan yang sehat dan seimbang merupakan bagian penting dalam menjaga kendali gula darah, berat badan, tekanan darah, dan kadar kolesterol. Dalam pedoman pelayanan klinis nasional, perencanaan makan bersifat pribadi karena kebutuhan setiap orang berbeda-beda sesuai kondisi kesehatan, kebiasaan sehari-hari, serta pengobatan yang sedang dijalani.
-
-*(Catatan: istilah dan panduan visual "Isi Piringku" tidak tercantum di dalam dokumen pedoman 2026 yang dirujuk; bagian berikut disusun berdasarkan prinsip terapi gizi medis pada pedoman.)*
 
 ## Prinsip Utama Pola Makan
 

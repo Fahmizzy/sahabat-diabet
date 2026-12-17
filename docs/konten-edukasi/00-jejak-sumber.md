@@ -35,10 +35,9 @@ Dokumen rujukan utama:
 | Faktor risiko dapat diubah (berat badan lebih/obesitas, kurang aktivitas fisik, hipertensi, dislipidemia, diet tinggi gula rendah serat) | Hal. 12, 73–74 | SESUAI SUMBER |
 | Tujuan jangka pendek (kurangi keluhan, kualitas hidup, cegah komplikasi akut) & jangka panjang (cegah penyulit mikro/makroangiopati) | Hal. 13 | SESUAI SUMBER |
 
-### 02 — Pengelolaan Diabetes Melitus Secara Menyeluruh (`02-lima-pilar-pengelolaan-diabetes.md`)
+### 02 — Komponen Pengelolaan Diabetes (`02-komponen-pengelolaan-diabetes.md`)
 | Pernyataan Penting | Halaman PNPK | Status |
 |---|---|---|
-| Istilah "Lima Pilar Pengelolaan Diabetes" tidak tercantum di dalam dokumen pedoman 2026 | — | BELUM ADA SUMBER |
 | Komponen tata laksana mencakup edukasi, tata laksana gizi klinis, latihan fisik, terapi farmakologis (oral/suntik), dan PGDM | Hal. 13, 16, 18, 62 | SESUAI SUMBER |
 | Edukasi melibatkan keluarga/pendamping dan diskusi terbuka mengenai hasil pemantauan | Hal. 18 | SESUAI SUMBER |
 
@@ -53,15 +52,15 @@ Dokumen rujukan utama:
 ### 04 — Cara Membaca Hasil Gula Darah di Aplikasi (`04-cara-membaca-hasil-di-aplikasi.md`)
 | Pernyataan Penting | Halaman PNPK / Seed | Status |
 |---|---|---|
-| Sasaran glukosa darah preprandial kapiler 80–130 mg/dL dan 1–2 jam PP < 180 mg/dL | Hal. 64 (Tabel 14) & `03_seed.sql` | SESUAI SUMBER |
+| Kategori aplikasi saat ini: rendah < 70 mg/dL; normal preprandial 70–130 mg/dL, postprandial 70–179 mg/dL; tinggi ≥ 131 / ≥ 180 mg/dL | `03_seed.sql` | SESUAI SUMBER |
+| Sasaran glukosa darah preprandial kapiler 80–130 mg/dL dan 1–2 jam PP < 180 mg/dL pada pedoman | Hal. 64 (Tabel 14) | SESUAI SUMBER |
 | Definisi hipoglikemia: kadar glukosa darah < 70 mg/dL | Hal. 71 & Hal. 145 (Tabel 32) | SESUAI SUMBER |
-| Catatan bahwa batas bawah normal pada `03_seed.sql` (70 mg/dL) sedikit berbeda dengan target ideal 80 mg/dL di Tabel 14 | Hal. 64 & `03_seed.sql` | PERLU PERSETUJUAN |
+| Penjelasan jujur celah 70–79 mg/dL (di aplikasi saat ini masuk hijau "Dalam target", sedangkan sasaran Tabel 14 dimulai 80 mg/dL) | Hal. 64 & `03_seed.sql` | PERLU PERSETUJUAN |
 | Pengelompokan warna di aplikasi bukan merupakan diagnosis medis | Aturan Proyek (`AGENTS.md`) | SESUAI SUMBER |
 
-### 05 — Pengaturan Makan Sehat (`05-makan-sehat-isi-piringku.md`)
+### 05 — Makan Sehat dan Seimbang (`05-makan-sehat-dan-seimbang.md`)
 | Pernyataan Penting | Halaman PNPK | Status |
 |---|---|---|
-| Panduan visual dan istilah "Isi Piringku" tidak tercantum di PDF PNPK 2026 | — | BELUM ADA SUMBER |
 | Perencanaan makan bersifat individual, menekankan keteraturan jadwal, jenis, dan jumlah/porsi | Hal. 18–19, 24 | SESUAI SUMBER |
 | Pilih karbohidrat dari sayur, buah, biji-bijian, kacang-kacangan; hindari minuman bergula | Hal. 24–25, 27–28 | SESUAI SUMBER |
 | Sumber protein ikan, ayam tanpa kulit, susu rendah lemak; batasi lemak jenuh & natrium | Hal. 25–26, 28–29 | SESUAI SUMBER |

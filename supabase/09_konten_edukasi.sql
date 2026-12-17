@@ -5,13 +5,15 @@
 -- JANGAN dijalankan sebelum docs/konten-edukasi ditinjau pembimbing.
 -- Seluruh artikel dimasukkan dengan status `published = false` (BELUM TERBIT)
 -- agar dapat ditinjau terlebih dahulu sebelum ditayangkan ke pasien.
+-- `created_at` diisi eksplisit agar urutan `created_at DESC` di halaman Edukasi
+-- menampilkan Artikel 01 di posisi paling atas hingga Artikel 10 paling bawah.
 -- Skrip ini idempoten (aman dijalankan ulang tanpa menggandakan judul yang sama).
 -- ==============================================================================
 
 BEGIN;
 
-INSERT INTO public.education_articles (title, category, content, video_url, published)
-SELECT v.title, v.category, v.content, v.video_url, false
+INSERT INTO public.education_articles (title, category, content, video_url, published, created_at)
+SELECT v.title, v.category, v.content, v.video_url, false, v.created_at
 FROM (
   VALUES
   (
@@ -50,20 +52,19 @@ Pengelolaan diabetes dilakukan secara menyeluruh melalui kerja sama antara pasie
 - Keputusan Menteri Kesehatan Republik Indonesia Nomor HK.01.07/MENKES/302/2026 tentang Pedoman Nasional Pelayanan Klinis Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Kementerian Kesehatan Republik Indonesia, Tahun 2026, halaman 9–10, 12–13, dan 73–74.
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:10:00+07'
   ),
   (
-    'Pengelolaan Diabetes Melitus Secara Menyeluruh',
+    'Komponen Pengelolaan Diabetes',
     'Dasar Diabetes',
-    $md$## Pengelolaan Diabetes Melitus Secara Menyeluruh
+    $md$## Komponen Pengelolaan Diabetes
 
 Mengelola diabetes melitus tipe 2 tidak hanya bergantung pada satu langkah saja, melainkan memerlukan gabungan beberapa kebiasaan sehat dan pemantauan rutin. Dalam pedoman pelayanan klinis nasional, penatalaksanaan diabetes dilakukan secara menyeluruh sejak awal agar kendali gula darah tetap terjaga dan risiko penyulit dapat ditekan.
 
-*(Catatan: istilah "Lima Pilar" tidak tercantum secara harfiah dalam dokumen pedoman 2026 ini; berikut adalah komponen utama pengelolaan diabetes yang dijelaskan di dalam pedoman.)*
-
 ## Komponen Utama Pengelolaan di Rumah
 
-Setiap penyandang diabetes dianjurkan untuk menjalankan langkah-langkah berikut secara teratur bersama pendampingan keluarga dan tenaga kesehatan:
+Setiap penyandang diabetes dianjurkan untuk menjalankan komponen pengelolaan berikut secara teratur bersama pendampingan keluarga dan tenaga kesehatan:
 
 - **Edukasi dan pemahaman diri**: Mempelajari perjalanan penyakit, makna pemantauan gula darah, cara mengenali gejala gula darah rendah, serta cara memanfaatkan layanan kesehatan yang tersedia.
 - **Tata laksana gizi atau pola makan sehat**: Mengatur jadwal makan, jenis makanan, serta jumlah porsi yang seimbang sesuai kebutuhan masing-masing individu.
@@ -80,7 +81,8 @@ Proses pengelolaan ini akan berjalan lebih baik bila melibatkan dukungan keluarg
 - Keputusan Menteri Kesehatan Republik Indonesia Nomor HK.01.07/MENKES/302/2026 tentang Pedoman Nasional Pelayanan Klinis Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Kementerian Kesehatan Republik Indonesia, Tahun 2026, halaman 13, 16, 18, dan 62.
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:09:00+07'
   ),
   (
     'Cara Memantau Gula Darah di Rumah',
@@ -112,7 +114,8 @@ Setiap kali selesai memeriksa dengan glukometer, segera catat angka hasilnya ke 
 - Keputusan Menteri Kesehatan Republik Indonesia Nomor HK.01.07/MENKES/302/2026 tentang Pedoman Nasional Pelayanan Klinis Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Kementerian Kesehatan Republik Indonesia, Tahun 2026, halaman 10, 62, dan 63 (Tabel 13).
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:08:00+07'
   ),
   (
     'Cara Membaca Hasil Gula Darah di Aplikasi',
@@ -121,26 +124,25 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
 
 Setelah Anda memasukkan angka hasil pemeriksaan glukometer pada menu Gula Darah, sistem akan mengelompokkan hasil tersebut secara otomatis berdasarkan tabel nilai rujukan yang tersimpan di dalam aplikasi. Pengelompokan ini dilengkapi warna dan label teks agar mudah dibaca.
 
-Penting untuk diingat bahwa pengelompokan di aplikasi **bukan merupakan diagnosis medis**. Hasil ini hanya membantu Anda dan perawat melihat apakah angka gula darah berada dalam rentang sasaran kendali harian.
+Penting untuk diingat bahwa pengelompokan di aplikasi **bukan merupakan diagnosis medis**. Hasil ini hanya membantu Anda dan perawat melihat posisi angka gula darah Anda terhadap batas rujukan yang dipakai aplikasi.
 
-## Arti Kategori pada Aplikasi
+## Arti Kategori pada Aplikasi Saat Ini
 
-Aplikasi membedakan sasaran kendali harian berdasarkan waktu pemeriksaan:
+Berdasarkan tabel rujukan aplikasi saat ini, hasil pemeriksaan dikelompokkan sebagai berikut:
 
+- **Rendah, waspada hipoglikemia (kuning/oranye)**: Kadar glukosa darah di bawah 70 mg/dL. Pada pedoman klinis nasional, kondisi kadar glukosa darah di bawah 70 mg/dL menandai hipoglikemia.
 - **Sebelum makan (puasa)**:
-  - **Dalam target (hijau)**: 80 sampai 130 mg/dL (mengacu pada sasaran kendali glukosa darah preprandial kapiler pada pedoman).
-  - **Di atas target (merah)**: Lebih tinggi dari rentang target tersebut.
+  - **Dalam target (hijau)**: 70 sampai 130 mg/dL pada sistem aplikasi saat ini.
+  - **Di atas target (merah)**: 131 mg/dL atau lebih.
 - **1 sampai 2 jam setelah makan**:
-  - **Dalam target (hijau)**: Di bawah 180 mg/dL (selama tidak berada di bawah batas rendah).
+  - **Dalam target (hijau)**: 70 sampai 179 mg/dL (di bawah 180 mg/dL) pada sistem aplikasi saat ini.
   - **Di atas target (merah)**: 180 mg/dL atau lebih.
-- **Rendah, waspada hipoglikemia (kuning/oranye)**:
-  - Kadar glukosa darah di bawah 70 mg/dL. Pada pedoman klinis nasional, kondisi kadar glukosa darah di bawah 70 mg/dL menandai terjadinya hipoglikemia.
 
-*(Catatan: pada tabel rujukan awal aplikasi, batas bawah target sebelum makan tertulis mulai 70 mg/dL sebagai rentang klasifikasi, sedangkan sasaran kendali resmi pada pedoman tertulis 80–130 mg/dL.)*
+## Catatan Mengenai Angka 70–79 mg/dL
 
-## Mengapa Waktu Pemeriksaan Berbeda Target
+Pada pedoman klinis nasional (Tabel 14), sasaran kendali glukosa darah kapiler sebelum makan tertulis **80 sampai 130 mg/dL**, sedangkan batas hipoglikemia adalah **di bawah 70 mg/dL**. Di aplikasi saat ini, angka **70 sampai 79 mg/dL** masih masuk ke dalam kelompok hijau (**Dalam target**) karena batas bawah kategori normal aplikasi dimulai dari 70 mg/dL.
 
-Kadar gula darah tubuh wajar naik setelah makan dan turun kembali saat berpuasa. Karena itu, batas target sebelum makan dan sesudah makan berbeda. Pastikan Anda selalu memilih jenis pemeriksaan yang tepat sebelum menekan tombol simpan agar pengelompokan warna dan grafik tren Anda akurat.
+Pastikan Anda selalu memilih jenis pemeriksaan yang tepat (sebelum makan atau 1–2 jam setelah makan) sebelum menekan tombol simpan agar pengelompokan warna dan grafik tren Anda akurat.
 
 ## Sumber
 
@@ -148,16 +150,15 @@ Kadar gula darah tubuh wajar naik setelah makan dan turun kembali saat berpuasa.
 - Tabel rujukan kendali aplikasi (`glucose_reference_ranges`, sumber PERKENI 2021).
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:07:00+07'
   ),
   (
-    'Pengaturan Makan Sehat untuk Penyandang Diabetes',
+    'Makan Sehat dan Seimbang',
     'Nutrisi & Gaya Hidup',
-    $md$## Pengaturan Makan Sehat untuk Penyandang Diabetes
+    $md$## Makan Sehat dan Seimbang
 
 Pengaturan pola makan yang sehat dan seimbang merupakan bagian penting dalam menjaga kendali gula darah, berat badan, tekanan darah, dan kadar kolesterol. Dalam pedoman pelayanan klinis nasional, perencanaan makan bersifat pribadi karena kebutuhan setiap orang berbeda-beda sesuai kondisi kesehatan, kebiasaan sehari-hari, serta pengobatan yang sedang dijalani.
-
-*(Catatan: istilah dan panduan visual "Isi Piringku" tidak tercantum di dalam dokumen pedoman 2026 yang dirujuk; bagian berikut disusun berdasarkan prinsip terapi gizi medis pada pedoman.)*
 
 ## Prinsip Utama Pola Makan
 
@@ -178,7 +179,8 @@ Jika Anda memiliki kondisi khusus seperti gangguan ginjal atau perubahan berat b
 - Keputusan Menteri Kesehatan Republik Indonesia Nomor HK.01.07/MENKES/302/2026 tentang Pedoman Nasional Pelayanan Klinis Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Kementerian Kesehatan Republik Indonesia, Tahun 2026, halaman 18–19 dan 23–29 (termasuk Tabel 9).
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:06:00+07'
   ),
   (
     'Tetap Aktif Bergerak dengan Aman',
@@ -208,7 +210,8 @@ Sebelum memulai program olahraga baru atau mengubah intensitas latihan Anda, tan
 - Keputusan Menteri Kesehatan Republik Indonesia Nomor HK.01.07/MENKES/302/2026 tentang Pedoman Nasional Pelayanan Klinis Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Kementerian Kesehatan Republik Indonesia, Tahun 2026, halaman 30–32.
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:05:00+07'
   ),
   (
     'Pentingnya Minum Obat Secara Teratur',
@@ -235,7 +238,8 @@ Jadwal ini diatur oleh perawat. Jangan mengubah dosis sendiri. Hubungi perawat j
 - Keputusan Menteri Kesehatan Republik Indonesia Nomor HK.01.07/MENKES/302/2026 tentang Pedoman Nasional Pelayanan Klinis Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Kementerian Kesehatan Republik Indonesia, Tahun 2026, halaman 16, 18, 74, dan 144.
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:04:00+07'
   ),
   (
     'Mengenali Gula Darah Rendah (Hipoglikemia)',
@@ -272,7 +276,8 @@ Perlu diingat bahwa sebagian orang dapat tetap merasa bergejala meskipun kadarny
 - Keputusan Menteri Kesehatan Republik Indonesia Nomor HK.01.07/MENKES/302/2026 tentang Pedoman Nasional Pelayanan Klinis Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Kementerian Kesehatan Republik Indonesia, Tahun 2026, halaman 71, 142–143, dan 145 (Tabel 31 dan Tabel 32).
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:03:00+07'
   ),
   (
     'Mengenali Gula Darah Sangat Tinggi dan Keadaan Gawat',
@@ -299,7 +304,8 @@ Kedua keadaan tersebut memiliki angka kesakitan dan risiko kematian yang tinggi.
 - Keputusan Menteri Kesehatan Republik Indonesia Nomor HK.01.07/MENKES/302/2026 tentang Pedoman Nasional Pelayanan Klinis Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Kementerian Kesehatan Republik Indonesia, Tahun 2026, halaman 11, 16, 71, 136, dan 150.
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:02:00+07'
   ),
   (
     'Kapan Harus Menghubungi Perawat atau Layanan Darurat',
@@ -328,14 +334,34 @@ Apabila Anda atau keluarga menghadapi keadaan darurat yang membutuhkan pertolong
 - Keputusan Menteri Kesehatan Republik Indonesia Nomor HK.01.07/MENKES/302/2026 tentang Pedoman Nasional Pelayanan Klinis Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Kementerian Kesehatan Republik Indonesia, Tahun 2026, halaman 16, 71, dan 150 (rujukan kasus krisis hiperglikemia dan hipoglikemia tidak teratasi).
 
 Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila ragu atau merasa tidak sehat, hubungi perawat atau fasilitas kesehatan.$md$,
-    NULL::text
+    NULL::text,
+    timestamptz '2026-01-01 08:01:00+07'
   )
-) AS v(title, category, content, video_url)
+) AS v(title, category, content, video_url, created_at)
 WHERE NOT EXISTS (
   SELECT 1
   FROM public.education_articles e
   WHERE e.title = v.title
 );
+
+-- ------------------------------------------------------------------------------
+-- BLOK OPSIONAL: TERBITKAN ARTIKEL SETELAH DITINJAU PEMBIMBING (TIDAK AKTIF)
+-- Buka komentar hanya setelah seluruh materi di atas disetujui pembimbing.
+-- ------------------------------------------------------------------------------
+-- UPDATE public.education_articles
+-- SET published = true
+-- WHERE title IN (
+--   'Mengenal Diabetes Melitus Tipe 2',
+--   'Komponen Pengelolaan Diabetes',
+--   'Cara Memantau Gula Darah di Rumah',
+--   'Cara Membaca Hasil Gula Darah di Aplikasi',
+--   'Makan Sehat dan Seimbang',
+--   'Tetap Aktif Bergerak dengan Aman',
+--   'Pentingnya Minum Obat Secara Teratur',
+--   'Mengenali Gula Darah Rendah (Hipoglikemia)',
+--   'Mengenali Gula Darah Sangat Tinggi dan Keadaan Gawat',
+--   'Kapan Harus Menghubungi Perawat atau Layanan Darurat'
+-- );
 
 -- ------------------------------------------------------------------------------
 -- BLOK OPSIONAL: HAPUS ARTIKEL CONTOH LAMA (TIDAK AKTIF)

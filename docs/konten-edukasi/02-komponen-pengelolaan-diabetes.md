@@ -1,14 +1,12 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Pengelolaan Diabetes Melitus Secara Menyeluruh
+## Komponen Pengelolaan Diabetes
 
 Mengelola diabetes melitus tipe 2 tidak hanya bergantung pada satu langkah saja, melainkan memerlukan gabungan beberapa kebiasaan sehat dan pemantauan rutin. Dalam pedoman pelayanan klinis nasional, penatalaksanaan diabetes dilakukan secara menyeluruh sejak awal agar kendali gula darah tetap terjaga dan risiko penyulit dapat ditekan.
 
-*(Catatan: istilah "Lima Pilar" tidak tercantum secara harfiah dalam dokumen pedoman 2026 ini; berikut adalah komponen utama pengelolaan diabetes yang dijelaskan di dalam pedoman.)*
-
 ## Komponen Utama Pengelolaan di Rumah
 
-Setiap penyandang diabetes dianjurkan untuk menjalankan langkah-langkah berikut secara teratur bersama pendampingan keluarga dan tenaga kesehatan:
+Setiap penyandang diabetes dianjurkan untuk menjalankan komponen pengelolaan berikut secara teratur bersama pendampingan keluarga dan tenaga kesehatan:
 
 - **Edukasi dan pemahaman diri**: Mempelajari perjalanan penyakit, makna pemantauan gula darah, cara mengenali gejala gula darah rendah, serta cara memanfaatkan layanan kesehatan yang tersedia.
 - **Tata laksana gizi atau pola makan sehat**: Mengatur jadwal makan, jenis makanan, serta jumlah porsi yang seimbang sesuai kebutuhan masing-masing individu.

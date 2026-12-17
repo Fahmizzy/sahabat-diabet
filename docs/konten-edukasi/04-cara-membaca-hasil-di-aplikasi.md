@@ -4,26 +4,25 @@
 
 Setelah Anda memasukkan angka hasil pemeriksaan glukometer pada menu Gula Darah, sistem akan mengelompokkan hasil tersebut secara otomatis berdasarkan tabel nilai rujukan yang tersimpan di dalam aplikasi. Pengelompokan ini dilengkapi warna dan label teks agar mudah dibaca.
 
-Penting untuk diingat bahwa pengelompokan di aplikasi **bukan merupakan diagnosis medis**. Hasil ini hanya membantu Anda dan perawat melihat apakah angka gula darah berada dalam rentang sasaran kendali harian.
+Penting untuk diingat bahwa pengelompokan di aplikasi **bukan merupakan diagnosis medis**. Hasil ini hanya membantu Anda dan perawat melihat posisi angka gula darah Anda terhadap batas rujukan yang dipakai aplikasi.
 
-## Arti Kategori pada Aplikasi
+## Arti Kategori pada Aplikasi Saat Ini
 
-Aplikasi membedakan sasaran kendali harian berdasarkan waktu pemeriksaan:
+Berdasarkan tabel rujukan aplikasi saat ini, hasil pemeriksaan dikelompokkan sebagai berikut:
 
+- **Rendah, waspada hipoglikemia (kuning/oranye)**: Kadar glukosa darah di bawah 70 mg/dL. Pada pedoman klinis nasional, kondisi kadar glukosa darah di bawah 70 mg/dL menandai hipoglikemia.
 - **Sebelum makan (puasa)**:
-  - **Dalam target (hijau)**: 80 sampai 130 mg/dL (mengacu pada sasaran kendali glukosa darah preprandial kapiler pada pedoman).
-  - **Di atas target (merah)**: Lebih tinggi dari rentang target tersebut.
+  - **Dalam target (hijau)**: 70 sampai 130 mg/dL pada sistem aplikasi saat ini.
+  - **Di atas target (merah)**: 131 mg/dL atau lebih.
 - **1 sampai 2 jam setelah makan**:
-  - **Dalam target (hijau)**: Di bawah 180 mg/dL (selama tidak berada di bawah batas rendah).
+  - **Dalam target (hijau)**: 70 sampai 179 mg/dL (di bawah 180 mg/dL) pada sistem aplikasi saat ini.
   - **Di atas target (merah)**: 180 mg/dL atau lebih.
-- **Rendah, waspada hipoglikemia (kuning/oranye)**:
-  - Kadar glukosa darah di bawah 70 mg/dL. Pada pedoman klinis nasional, kondisi kadar glukosa darah di bawah 70 mg/dL menandai terjadinya hipoglikemia.
 
-*(Catatan: pada tabel rujukan awal aplikasi, batas bawah target sebelum makan tertulis mulai 70 mg/dL sebagai rentang klasifikasi, sedangkan sasaran kendali resmi pada pedoman tertulis 80–130 mg/dL.)*
+## Catatan Mengenai Angka 70–79 mg/dL
 
-## Mengapa Waktu Pemeriksaan Berbeda Target
+Pada pedoman klinis nasional (Tabel 14), sasaran kendali glukosa darah kapiler sebelum makan tertulis **80 sampai 130 mg/dL**, sedangkan batas hipoglikemia adalah **di bawah 70 mg/dL**. Di aplikasi saat ini, angka **70 sampai 79 mg/dL** masih masuk ke dalam kelompok hijau (**Dalam target**) karena batas bawah kategori normal aplikasi dimulai dari 70 mg/dL.
 
-Kadar gula darah tubuh wajar naik setelah makan dan turun kembali saat berpuasa. Karena itu, batas target sebelum makan dan sesudah makan berbeda. Pastikan Anda selalu memilih jenis pemeriksaan yang tepat sebelum menekan tombol simpan agar pengelompokan warna dan grafik tren Anda akurat.
+Pastikan Anda selalu memilih jenis pemeriksaan yang tepat (sebelum makan atau 1–2 jam setelah makan) sebelum menekan tombol simpan agar pengelompokan warna dan grafik tren Anda akurat.
 
 ## Sumber
 
