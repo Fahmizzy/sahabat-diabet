@@ -4,6 +4,7 @@
 // Sumber kebenaran perhitungan risk_level dan priority_weight berada di view
 // database `public.v_patient_overview`. Berkas ini HANYA memetakan hasil view
 // menjadi label tampilan dan teks alasan dalam Bahasa Indonesia.
+import { formatDateTimeIndonesian } from '../hooks/useGlucose'
 
 // Konstanta level risiko (JANGAN gunakan kata 'aman')
 export const RISK_LEVELS = {
@@ -57,7 +58,7 @@ export function mapPatientRisk(overviewRow) {
         level: RISK_LEVELS.NO_DATA,
         label: 'Belum Mencatat',
         reason: last_measured_at
-          ? 'Tidak ada catatan dalam 3 hari terakhir'
+          ? `Tidak ada catatan dalam 3 hari terakhir (terakhir: ${formatDateTimeIndonesian(last_measured_at)})`
           : 'Tidak ada catatan dalam 30 hari',
       }
 

@@ -293,6 +293,7 @@ REVOKE EXECUTE ON FUNCTION public.set_glucose_category() FROM PUBLIC, anon, auth
 -- Satu sumber kebenaran status risiko glukosa per pasien untuk dashboard/daftar pasien.
 -- TODO: Ambang batas waktu (3 hari), kriteria hipoglikemia ('low'), dan kriteria
 --       hiperglikemia berulang (2 dari 3 'high') harus disepakati bersama pembimbing.
+-- TODO: urutan prioritas dan ambang 3 hari disepakati dengan pembimbing.
 -- TODO: Aturan keterlambatan jadwal minum obat akan ditambahkan pada Tugas 7.
 -- ------------------------------------------------------------------------------
 CREATE OR REPLACE VIEW public.v_patient_overview
@@ -305,17 +306,15 @@ SELECT
   lat.last_category,
   lat.last_measured_at,
   CASE
-    WHEN lat.last_measured_at IS NULL THEN 'no_data'
+    WHEN lat.last_measured_at IS NULL OR lat.last_measured_at < (now() - interval '3 days') THEN 'no_data'
     WHEN lat.last_category = 'low' THEN 'high'
     WHEN lat.last_category = 'high' OR lat.high_count_last_3 >= 2 THEN 'attention'
-    WHEN lat.last_measured_at < (now() - interval '3 days') THEN 'no_data'
     ELSE 'none'
   END AS risk_level,
   CASE
-    WHEN lat.last_measured_at IS NULL THEN 3
+    WHEN lat.last_measured_at IS NULL OR lat.last_measured_at < (now() - interval '3 days') THEN 3
     WHEN lat.last_category = 'low' THEN 1
     WHEN lat.last_category = 'high' OR lat.high_count_last_3 >= 2 THEN 2
-    WHEN lat.last_measured_at < (now() - interval '3 days') THEN 3
     ELSE 4
   END AS priority_weight
 FROM public.profiles p
@@ -337,5 +336,5 @@ LEFT JOIN LATERAL (
 ) lat ON true
 WHERE p.role = 'patient';
 
-REVOKE ALL ON public.v_patient_overview FROM PUBLIC, anon;
+REVOKE ALL ON public.v_patient_overview FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.v_patient_overview TO authenticated;

@@ -169,7 +169,8 @@ Catatan tindak lanjut dan perkembangan kondisi dari perawat (seluruh perawat dap
 ### v_patient_overview *(View, `security_invoker = true`)*
 View ringkasan pasien (`role = 'patient'`) untuk dashboard dan daftar pasien perawat. Menghitung `risk_level` dan `priority_weight` langsung di database menggunakan `LATERAL` join dan indeks `idx_glucose_logs_patient_measured`.
 - Kolom: `patient_id`, `full_name`, `last_value`, `last_test_type`, `last_category`, `last_measured_at`, `risk_level`, `priority_weight`.
-- Hak akses: `REVOKE ALL` dari `PUBLIC` dan `anon`; `GRANT SELECT` ke `authenticated`. Karena `security_invoker = true`, pasien hanya melihat baris miliknya sendiri dan perawat melihat seluruh pasien.
+- Hak akses: `REVOKE ALL` dari `PUBLIC`, `anon`, dan `authenticated`; `GRANT SELECT` ke `authenticated`. Karena `security_invoker = true`, pasien hanya melihat baris miliknya sendiri dan perawat melihat seluruh pasien.
+- Urutan evaluasi `risk_level`: (1) `last_measured_at` kosong atau > 3 hari lalu → `no_data` (bobot 3); (2) `last_category = 'low'` → `high` (bobot 1); (3) `last_category = 'high'` atau 2 dari 3 terakhir `'high'` → `attention` (bobot 2); (4) selainnya → `none` (bobot 4).
 
 ---
 
