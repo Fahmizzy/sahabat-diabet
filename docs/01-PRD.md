@@ -7,7 +7,7 @@ Membantu pasien diabetes melitus menjalani pemantauan mandiri di rumah dengan me
 | Peran | Deskripsi |
 |---|---|
 | Pasien | Pasien diabetes melitus (atau keluarga yang mendampingi) yang mencatat dan menerima pengingat |
-| Perawat | Memantau data pasien yang ditugaskan, mengelola jadwal obat, dan menjadi penghubung dengan rumah sakit |
+| Perawat | Memantau data seluruh pasien terdaftar secara setara, mengelola jadwal obat, dan menjadi penghubung dengan rumah sakit |
 | Admin (opsional) | Mengelola konten edukasi dan data referensi |
 
 ## Fitur

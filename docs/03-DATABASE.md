@@ -24,8 +24,8 @@ Menyimpan profil pengguna yang terhubung langsung dengan `auth.users`.
 
 ---
 
-### patient_nurse
-Relasi penugasan antara perawat dan pasien yang dibina.
+### patient_nurse *(Legacy)*
+Tabel relasi penugasan lama antara perawat dan pasien. Sejak perubahan model akses perawat setara (2026-12-16), tabel ini **tidak lagi dipakai** sebagai syarat kontrol akses RLS dan dipertahankan sebagai tabel *legacy*.
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid (PK) | default gen_random_uuid() |
@@ -96,7 +96,7 @@ Catatan pemeriksaan glukosa mandiri pasien.
 ---
 
 ### medication_schedules
-Jadwal pengobatan pasien (hanya dapat dibuat dan diubah oleh perawat yang ditugaskan).
+Jadwal pengobatan pasien (dapat dibuat, diubah, dan dihapus oleh seluruh perawat terdaftar; `UPDATE` dibatasi hanya untuk kolom `drug_name`, `dose`, `times`, `start_date`, `end_date`).
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid (PK) | default gen_random_uuid() |
@@ -155,7 +155,7 @@ Daftar kontak darurat medis dan perawat.
 ---
 
 ### nurse_notes
-Catatan tindak lanjut dan perkembangan kondisi dari perawat.
+Catatan tindak lanjut dan perkembangan kondisi dari perawat (seluruh perawat dapat membaca semua catatan; `UPDATE`/`DELETE` hanya pada catatan milik sendiri, dan `UPDATE` dibatasi hanya kolom `note`).
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid (PK) | default gen_random_uuid() |
@@ -163,6 +163,13 @@ Catatan tindak lanjut dan perkembangan kondisi dari perawat.
 | nurse_id | uuid (FK profiles) | Perawat pencatat |
 | note | text | Isi catatan klinis / rekomendasi |
 | created_at | timestamptz | default now() |
+
+---
+
+### v_patient_overview *(View, `security_invoker = true`)*
+View ringkasan pasien (`role = 'patient'`) untuk dashboard dan daftar pasien perawat. Menghitung `risk_level` dan `priority_weight` langsung di database menggunakan `LATERAL` join dan indeks `idx_glucose_logs_patient_measured`.
+- Kolom: `patient_id`, `full_name`, `last_value`, `last_test_type`, `last_category`, `last_measured_at`, `risk_level`, `priority_weight`.
+- Hak akses: `REVOKE ALL` dari `PUBLIC` dan `anon`; `GRANT SELECT` ke `authenticated`. Karena `security_invoker = true`, pasien hanya melihat baris miliknya sendiri dan perawat melihat seluruh pasien.
 
 ---
 
@@ -177,23 +184,24 @@ Catatan tindak lanjut dan perkembangan kondisi dari perawat.
 ## Aturan Row Level Security (RLS)
 Semua tabel wajib mengaktifkan Row Level Security (`ENABLE ROW LEVEL SECURITY`) dan menggunakan klausa `TO authenticated` serta `(SELECT auth.uid())`:
 
-| Tabel | Pasien | Perawat Ditugaskan (`is_assigned_nurse`) | Publik / Anon |
+| Tabel / View | Pasien | Perawat (`is_nurse()`) | Publik / Anon |
 |---|---|---|---|
-| `profiles` | SELECT & UPDATE (kolom `full_name`, `phone`) miliknya | SELECT pasien yang ditugaskan | Ditolak |
-| `patient_nurse` | SELECT relasi miliknya | SELECT relasi miliknya | Ditolak |
-| `patient_details` | SELECT, INSERT, UPDATE miliknya | SELECT, INSERT, UPDATE pasien yang ditugaskan | Ditolak |
+| `profiles` | SELECT & UPDATE (`full_name`, `phone`) miliknya | SELECT seluruh profil (pasien & perawat) | Ditolak |
+| `patient_nurse` *(legacy)* | SELECT relasi miliknya | SELECT relasi miliknya | Ditolak |
+| `patient_details` | SELECT, INSERT, UPDATE miliknya | SELECT, INSERT, UPDATE semua pasien | Ditolak |
 | `glucose_reference_ranges` | SELECT seluruh baris | SELECT seluruh baris | Ditolak |
-| `glucose_logs` | SELECT, INSERT, UPDATE, DELETE miliknya | SELECT pasien yang ditugaskan | Ditolak |
-| `medication_schedules` | SELECT miliknya | SELECT, INSERT (created_by=uid), UPDATE, DELETE | Ditolak |
-| `schedule_logs` | SELECT, INSERT, UPDATE miliknya (tanpa DELETE) | SELECT pasien yang ditugaskan | Ditolak |
-| `education_articles` | SELECT baris `published = true` | SELECT semua, INSERT, UPDATE, DELETE | Ditolak |
-| `emergency_contacts` | SELECT (kontak umum + miliknya) | CRUD kontak umum (role nurse) & kontak pasien binaan (tidak bisa baca kontak pasien lain) | Ditolak |
-| `nurse_notes` | SELECT miliknya | SELECT, INSERT, UPDATE, DELETE pasien yang ditugaskan | Ditolak |
+| `glucose_logs` | SELECT, INSERT, UPDATE, DELETE miliknya | SELECT semua pasien (tanpa tulis/hapus) | Ditolak |
+| `medication_schedules` | SELECT miliknya | SELECT, INSERT (`created_by=uid`), UPDATE (kolom terbatas), DELETE semua pasien | Ditolak |
+| `schedule_logs` | SELECT, INSERT, UPDATE miliknya (tanpa DELETE) | SELECT semua pasien | Ditolak |
+| `education_articles` | SELECT baris `published = true` | SELECT semua, INSERT, UPDATE, DELETE (`nurse`/`admin`) | Ditolak |
+| `emergency_contacts` | SELECT (kontak umum + miliknya) | SELECT, INSERT, UPDATE, DELETE semua kontak | Ditolak |
+| `nurse_notes` | SELECT miliknya | SELECT semua; INSERT (`nurse_id=uid`); UPDATE (`note` saja) & DELETE hanya miliknya | Ditolak |
+| `v_patient_overview` *(View)* | SELECT baris miliknya (`security_invoker`) | SELECT seluruh pasien | Ditolak |
 
 ---
 
 ## Hak Akses Fungsi (Function Privileges)
-Fungsi pembantu `current_user_role()` dan `is_assigned_nurse(uuid)` dicabut dari `PUBLIC` dan `anon` via `REVOKE EXECUTE ... FROM PUBLIC, anon` dan hanya diberikan kepada peran `authenticated` (`GRANT EXECUTE ... TO authenticated`).
+Fungsi pembantu `current_user_role()` dan `is_nurse()` dicabut dari `PUBLIC` dan `anon` via `REVOKE EXECUTE ... FROM PUBLIC, anon` dan hanya diberikan kepada peran `authenticated` (`GRANT EXECUTE ... TO authenticated`). Fungsi lama `is_assigned_nurse(uuid)` telah dihapus.
 
 ---
 

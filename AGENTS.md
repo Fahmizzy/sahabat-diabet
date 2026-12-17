@@ -30,7 +30,7 @@ Dokumen lengkap ada di folder `docs/`. **Baca dokumen terkait sebelum mengerjaka
 ## Keamanan (WAJIB)
 - Jangan pernah menulis kunci/secret di kode. Gunakan `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) dan pastikan `.env` ada di `.gitignore`.
 - Kunci `service_role` **tidak boleh** dipakai di frontend.
-- Aktifkan Row Level Security di setiap tabel. Pasien hanya boleh membaca/menulis datanya sendiri; perawat hanya melihat pasien yang ditugaskan kepadanya.
+- Aktifkan Row Level Security di setiap tabel. Pasien hanya boleh membaca/menulis datanya sendiri; seluruh perawat terdaftar (`role = 'nurse'`) dapat memantau semua pasien secara setara.
 - Gunakan **data dummy** saja. Jangan memasukkan data pasien asli.
 - Detail tambahan: `.agent/rules/health-data.md`.
 

@@ -26,7 +26,7 @@
 | Rute | Halaman | Isi |
 |---|---|---|
 | `/perawat` | Dashboard | Ringkasan: pasien berisiko (gula darah di luar batas, belum mencatat, jadwal obat terlewat) di atas |
-| `/perawat/pasien` | Daftar Pasien | Daftar pasien yang ditugaskan |
+| `/perawat/pasien` | Daftar Pasien | Daftar seluruh pasien terdaftar (pencarian & paginasi) |
 | `/perawat/pasien/:id` | Detail Pasien | Grafik gula darah, riwayat, catatan tindak lanjut |
 | `/perawat/pasien/:id/jadwal` | Kelola Jadwal | Tambah/ubah jadwal minum obat |
 | `/perawat/edukasi` | Kelola Edukasi | Tambah/ubah artikel (opsional) |
