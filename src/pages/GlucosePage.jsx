@@ -1,11 +1,12 @@
 // src/pages/GlucosePage.jsx
 // Halaman utama pencatatan dan riwayat gula darah pasien (/gula-darah)
-import { Link } from 'react-router-dom'
 import { useGlucose } from '../hooks/useGlucose'
+import AppShell from '../components/AppShell'
+import PageHeader from '../components/ui/PageHeader'
+import Button from '../components/ui/Button'
 import GlucoseForm from '../components/GlucoseForm'
 import GlucoseChart from '../components/GlucoseChart'
 import GlucoseHistory from '../components/GlucoseHistory'
-import BottomNavbar from '../components/BottomNavbar'
 
 function GlucosePage() {
   const {
@@ -19,59 +20,57 @@ function GlucosePage() {
   } = useGlucose()
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between pb-24">
-      <main className="w-full max-w-xl mx-auto px-4 pt-6 space-y-6">
-        {/* Header Halaman */}
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Gula Darah
-            </h1>
-            <p className="text-sm text-slate-500">
-              Catat dan pantau kestabilan gula darah mandiri
-            </p>
+    <AppShell role="patient">
+      <div className="space-y-6">
+        <PageHeader
+          badge="Pemantauan Harian"
+          title="Gula Darah"
+          subtitle="Catat dan pantau kestabilan gula darah mandiri Anda. Hasil ini bukan diagnosis."
+          action={
+            <Button
+              to="/gula-darah/nilai-normal"
+              variant="secondary"
+              pill
+              className="border-white/40 bg-white text-blue-800 hover:bg-blue-50 shadow-sm"
+            >
+              Tabel Nilai Normal
+            </Button>
+          }
+        />
+
+        {/* Desktop: 2 kolom (form di kiri; grafik dan riwayat di kanan). Mobile: 1 kolom */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* 1. Form Pencatatan */}
+          <section aria-labelledby="form-section" className="lg:col-span-5">
+            <GlucoseForm />
+          </section>
+
+          {/* 2. Grafik Tren + Daftar Riwayat */}
+          <div className="lg:col-span-7 space-y-6">
+            <section aria-labelledby="chart-section">
+              <GlucoseChart
+                logs={filteredLogs}
+                referenceRanges={referenceRanges}
+                loading={loadingLogs}
+              />
+            </section>
+
+            <section aria-labelledby="history-section">
+              <GlucoseHistory
+                logs={filteredLogs}
+                loading={loadingLogs}
+                error={logsError}
+                referenceRanges={referenceRanges}
+                dateFilter={dateFilter}
+                onDateFilterChange={setDateFilter}
+                onDelete={deleteLog}
+                readOnly={false}
+              />
+            </section>
           </div>
-
-          <Link
-            to="/gula-darah/nilai-normal"
-            className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold rounded-xl transition duration-150 text-center"
-          >
-            Tabel Nilai Normal
-          </Link>
         </div>
-
-        {/* 1. Form Pencatatan */}
-        <section aria-labelledby="form-section">
-          <GlucoseForm />
-        </section>
-
-        {/* 2. Grafik Tren Glukosa (Komponen Murni menerima props) */}
-        <section aria-labelledby="chart-section">
-          <GlucoseChart
-            logs={filteredLogs}
-            referenceRanges={referenceRanges}
-            loading={loadingLogs}
-          />
-        </section>
-
-        {/* 3. Daftar Riwayat Pemeriksaan (Komponen Murni menerima props) */}
-        <section aria-labelledby="history-section">
-          <GlucoseHistory
-            logs={filteredLogs}
-            loading={loadingLogs}
-            error={logsError}
-            referenceRanges={referenceRanges}
-            dateFilter={dateFilter}
-            onDateFilterChange={setDateFilter}
-            onDelete={deleteLog}
-            readOnly={false}
-          />
-        </section>
-      </main>
-
-      {/* Navigasi Bawah */}
-      <BottomNavbar />
-    </div>
+      </div>
+    </AppShell>
   )
 }
 

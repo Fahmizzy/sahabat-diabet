@@ -1,9 +1,11 @@
 // src/pages/NilaiNormalPage.jsx
 // Halaman informasi Tabel Nilai Normal rujukan (/gula-darah/nilai-normal)
-import { Link } from 'react-router-dom'
 import { useGlucose, formatRangeNotation } from '../hooks/useGlucose'
+import AppShell from '../components/AppShell'
+import PageHeader from '../components/ui/PageHeader'
+import Card from '../components/ui/Card'
+import Button from '../components/ui/Button'
 import CategoryBadge from '../components/CategoryBadge'
-import BottomNavbar from '../components/BottomNavbar'
 
 function NilaiNormalPage() {
   const { referenceRanges, loadingRanges } = useGlucose()
@@ -30,50 +32,52 @@ function NilaiNormalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between pb-24">
-      <main className="w-full max-w-xl mx-auto px-4 pt-6 space-y-6">
-        {/* Tombol Kembali & Header */}
-        <div>
-          <Link
-            to="/gula-darah"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 mb-2 min-h-[44px]"
-          >
-            ← Kembali ke Catat Gula Darah
-          </Link>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Tabel Nilai Rujukan
-          </h1>
-          <p className="text-sm text-slate-500">
-            Nilai normal resmi berdasarkan pedoman PERKENI 2021
-          </p>
-        </div>
+    <AppShell role="patient">
+      <div className="space-y-6">
+        <PageHeader
+          badge="Rujukan Aplikasi"
+          title="Tabel Nilai Rujukan"
+          subtitle="Nilai rujukan yang digunakan aplikasi untuk mengelompokkan hasil pemeriksaan gula darah."
+          action={
+            <Button
+              to="/gula-darah"
+              variant="secondary"
+              pill
+              className="border-white/40 bg-white text-blue-800 hover:bg-blue-50 shadow-sm"
+            >
+              ← Kembali ke Gula Darah
+            </Button>
+          }
+        />
 
         {loadingRanges ? (
-          <div className="p-12 text-center text-slate-500 text-base">
-            Memuat tabel rujukan dari basis data...
-          </div>
+          <Card className="p-12 text-center">
+            <p className="text-base text-slate-700">
+              Memuat tabel rujukan dari basis data...
+            </p>
+          </Card>
         ) : (
-          <>
+          <div className="space-y-6">
             {/* BAGIAN 1: TARGET KENDALI GULA DARAH */}
-            <section className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+            <Card className="space-y-4">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-xl font-bold text-slate-900">
                   1. Target Kendali Gula Darah Mandiri
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                <p className="text-base text-slate-700 mt-1">
                   Digunakan untuk menilai hasil pemeriksaan harian Anda menggunakan glukometer di rumah.
                 </p>
               </div>
 
               {/* Tabel Responsif (dengan overflow-x-auto untuk layar 360px) */}
               <div className="overflow-x-auto -mx-2 px-2">
-                <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[320px]">
+                <table className="w-full text-left text-base border-collapse min-w-[540px]">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500">
-                      <th className="py-2.5 px-2 font-semibold">Pemeriksaan</th>
-                      <th className="py-2.5 px-2 font-semibold">Rentang Nilai</th>
-                      <th className="py-2.5 px-2 font-semibold">Kategori / Label</th>
-                      <th className="py-2.5 px-2 font-semibold">Sumber</th>
+                    <tr className="border-b border-slate-200 text-slate-700">
+                      <th className="py-3 px-2 font-bold">Pemeriksaan</th>
+                      <th className="py-3 px-2 font-bold">Rentang Nilai</th>
+                      <th className="py-3 px-2 font-bold">Kategori / Label</th>
+                      <th className="py-3 px-2 font-bold">Sumber</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -81,23 +85,22 @@ function NilaiNormalPage() {
                       const isPlaceholder = item.source?.startsWith('PLACEHOLDER')
                       return (
                         <tr key={item.id} className="hover:bg-slate-50">
-                          <td className="py-2.5 px-2 font-medium text-slate-900">
+                          <td className="py-3 px-2 font-semibold text-slate-900">
                             {formatTestTypeLabel(item.test_type)}
                           </td>
-                          <td className="py-2.5 px-2 font-bold text-slate-800 whitespace-nowrap">
+                          <td className="py-3 px-2 font-bold text-slate-900 whitespace-nowrap">
                             {formatRangeNotation(item)}
                           </td>
-                          <td className="py-2.5 px-2">
+                          <td className="py-3 px-2">
                             <CategoryBadge
                               category={item.category}
                               label={item.label}
-                              className="text-xs py-0.5 px-2.5"
                             />
                           </td>
-                          <td className="py-2.5 px-2 text-xs text-slate-500">
+                          <td className="py-3 px-2 text-base text-slate-700">
                             {item.source}
                             {isPlaceholder && (
-                              <span className="block text-amber-700 font-semibold mt-0.5">
+                              <span className="block text-amber-800 font-semibold mt-0.5">
                                 (belum diverifikasi)
                               </span>
                             )}
@@ -108,42 +111,42 @@ function NilaiNormalPage() {
                   </tbody>
                 </table>
               </div>
-            </section>
+            </Card>
 
             {/* BAGIAN 2: KRITERIA DIAGNOSIS (INFORMASI EDUKASI UMUM) */}
-            <section className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+            <Card className="space-y-4">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-xl font-bold text-slate-900">
                   2. Kriteria Diagnosis Laboratorium
                 </h2>
-                <div className="mt-2 p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-900 text-xs sm:text-sm">
-                  ℹ️ <strong>Informasi Umum:</strong> Nilai ini digunakan oleh dokter di laboratorium untuk diagnosis medis. <em>Bukan</em> batas target kendali harian darah kapiler Anda di rumah.
+                <div className="mt-3 p-4 bg-blue-50 border border-blue-200 rounded-2xl text-blue-950 text-base">
+                  <strong>Informasi Umum:</strong> Nilai ini digunakan oleh dokter di laboratorium untuk diagnosis medis. <em>Bukan</em> batas target kendali harian darah kapiler Anda di rumah.
                 </div>
               </div>
 
               <div className="overflow-x-auto -mx-2 px-2">
-                <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[320px]">
+                <table className="w-full text-left text-base border-collapse min-w-[540px]">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500">
-                      <th className="py-2.5 px-2 font-semibold">Pemeriksaan</th>
-                      <th className="py-2.5 px-2 font-semibold">Rentang</th>
-                      <th className="py-2.5 px-2 font-semibold">Klasifikasi</th>
-                      <th className="py-2.5 px-2 font-semibold">Sumber</th>
+                    <tr className="border-b border-slate-200 text-slate-700">
+                      <th className="py-3 px-2 font-bold">Pemeriksaan</th>
+                      <th className="py-3 px-2 font-bold">Rentang</th>
+                      <th className="py-3 px-2 font-bold">Klasifikasi</th>
+                      <th className="py-3 px-2 font-bold">Sumber</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {diagnostics.map((item) => (
                       <tr key={item.id} className="hover:bg-slate-50">
-                        <td className="py-2.5 px-2 font-medium text-slate-900">
+                        <td className="py-3 px-2 font-semibold text-slate-900">
                           {formatTestTypeLabel(item.test_type)}
                         </td>
-                        <td className="py-2.5 px-2 font-bold text-slate-800 whitespace-nowrap">
+                        <td className="py-3 px-2 font-bold text-slate-900 whitespace-nowrap">
                           {formatRangeNotation(item)}
                         </td>
-                        <td className="py-2.5 px-2 font-semibold text-slate-700">
+                        <td className="py-3 px-2 font-semibold text-slate-800">
                           {item.label}
                         </td>
-                        <td className="py-2.5 px-2 text-xs text-slate-500">
+                        <td className="py-3 px-2 text-base text-slate-700">
                           {item.source}
                         </td>
                       </tr>
@@ -151,14 +154,11 @@ function NilaiNormalPage() {
                   </tbody>
                 </table>
               </div>
-            </section>
-          </>
+            </Card>
+          </div>
         )}
-      </main>
-
-      {/* Navigasi Bawah */}
-      <BottomNavbar />
-    </div>
+      </div>
+    </AppShell>
   )
 }
 

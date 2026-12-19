@@ -85,7 +85,7 @@ function GlucoseForm() {
       <h2 className="text-xl font-bold text-slate-900 mb-1">
         Catat Kadar Gula Darah
       </h2>
-      <p className="text-sm text-slate-500 mb-4">
+      <p className="text-base text-slate-700 mb-4">
         Gunakan hasil glukometer dari darah ujung jari (kapiler).
       </p>
 
@@ -102,8 +102,8 @@ function GlucoseForm() {
       {/* Banner Hasil Simpan Berhasil */}
       {savedResult && (
         <div className="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span className="text-base font-bold text-slate-800">
               Hasil Tersimpan
             </span>
             <CategoryBadge
@@ -112,12 +112,12 @@ function GlucoseForm() {
             />
           </div>
 
-          <div className="flex items-baseline gap-2 mb-2">
+          <div className="flex flex-wrap items-baseline gap-2 mb-2">
             <span className="text-3xl font-extrabold text-slate-900">
               {savedResult.value_mgdl}
             </span>
-            <span className="text-base text-slate-600 font-medium">mg/dL</span>
-            <span className="text-sm text-slate-500 ml-2">
+            <span className="text-base text-slate-700 font-semibold">mg/dL</span>
+            <span className="text-base text-slate-700">
               (
               {savedResult.test_type === 'preprandial'
                 ? 'Sebelum makan / puasa'
@@ -130,12 +130,12 @@ function GlucoseForm() {
           {/* Menautkan ke kontak darurat, tetap tanpa instruksi medis mandiri */}
           {savedResult.category === 'low' && (
             <div className="mt-3 p-4 bg-amber-50 border border-amber-300 rounded-xl text-amber-900 space-y-2">
-              <p className="text-sm sm:text-base font-medium">
+              <p className="text-base font-medium">
                 ⚠️ <strong>Peringatan:</strong> Gula darah Anda rendah. Segera hubungi perawat atau kontak darurat.
               </p>
               <Link
                 to="/darurat"
-                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-xl transition duration-150 shadow-sm"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-base font-semibold rounded-xl transition duration-150 shadow-sm"
               >
                 Buka Kontak Darurat →
               </Link>
@@ -143,7 +143,7 @@ function GlucoseForm() {
           )}
 
           {/* Kalimat Wajib Batasan Medis */}
-          <p className="mt-3 text-xs sm:text-sm text-slate-500 italic">
+          <p className="mt-3 text-base text-slate-700 font-medium">
             * Hasil ini bukan diagnosis. Konsultasikan dengan perawat atau dokter.
           </p>
 
@@ -180,13 +180,13 @@ function GlucoseForm() {
               value={valueInput}
               onChange={(e) => setValueInput(e.target.value)}
               placeholder="Contoh: 120"
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-lg font-semibold text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 disabled:bg-slate-100"
+              className="w-full min-h-[44px] px-3.5 py-2.5 pr-16 text-lg font-semibold text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-slate-100"
             />
-            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500 pointer-events-none">
+            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-base font-medium text-slate-600 pointer-events-none">
               mg/dL
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-base text-slate-700 mt-1">
             Masukkan angka bulat antara 20 sampai 1000.
           </p>
         </div>
@@ -203,12 +203,12 @@ function GlucoseForm() {
               onClick={() => setTestType('preprandial')}
               className={`min-h-[44px] p-3 text-left rounded-xl border transition duration-150 ${
                 testType === 'preprandial'
-                  ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-500'
-                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                  ? 'bg-blue-50 border-blue-600 text-blue-950 ring-2 ring-blue-500'
+                  : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'
               }`}
             >
               <div className="font-semibold text-base">Sebelum Makan / Puasa</div>
-              <div className="text-xs text-slate-500 mt-0.5">Preprandial (target 70–130)</div>
+              <div className="text-base text-slate-700 mt-0.5">Preprandial (target 70–130)</div>
             </button>
 
             <button
@@ -217,12 +217,12 @@ function GlucoseForm() {
               onClick={() => setTestType('postprandial')}
               className={`min-h-[44px] p-3 text-left rounded-xl border transition duration-150 ${
                 testType === 'postprandial'
-                  ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-500'
-                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                  ? 'bg-blue-50 border-blue-600 text-blue-950 ring-2 ring-blue-500'
+                  : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'
               }`}
             >
               <div className="font-semibold text-base">1–2 Jam Setelah Makan</div>
-              <div className="text-xs text-slate-500 mt-0.5">Postprandial (target 70–179)</div>
+              <div className="text-base text-slate-700 mt-0.5">Postprandial (target 70–179)</div>
             </button>
           </div>
         </div>
@@ -242,9 +242,9 @@ function GlucoseForm() {
             disabled={submitting}
             value={measuredAtInput}
             onChange={(e) => setMeasuredAtInput(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 py-2.5 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 disabled:bg-slate-100"
+            className="w-full min-h-[44px] px-3.5 py-2.5 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-slate-100"
           />
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-base text-slate-700 mt-1">
             Waktu sesuai jam pemeriksaan glukometer Anda.
           </p>
         </div>
@@ -264,12 +264,12 @@ function GlucoseForm() {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Contoh: Merasa pusing setelah olahraga, baru makan nasi uduk"
-            className="w-full px-3.5 py-2 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 disabled:bg-slate-100"
+            className="w-full px-3.5 py-2 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-slate-100"
           />
         </div>
 
         {/* Kalimat Pemberitahuan Non-Diagnosis */}
-        <p className="text-xs text-slate-500">
+        <p className="text-base text-slate-700">
           Aplikasi ini mencatat dan mengelompokkan nilai sesuai tabel rujukan kendali. Hasil ini bukan diagnosis medis.
         </p>
 
@@ -277,7 +277,7 @@ function GlucoseForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full min-h-[44px] px-4 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white font-semibold text-base rounded-xl transition duration-150 shadow-sm"
+          className="w-full min-h-[44px] px-4 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white font-semibold text-base rounded-full transition duration-150 shadow-sm"
         >
           {submitting ? 'Sedang Menyimpan...' : 'Simpan Catatan'}
         </button>
