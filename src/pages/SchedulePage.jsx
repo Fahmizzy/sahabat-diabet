@@ -10,7 +10,11 @@ import {
   shiftDateString,
 } from '../lib/doseSchedule'
 import { formatDateTimeIndonesian } from '../hooks/useGlucose'
-import BottomNavbar from '../components/BottomNavbar'
+import AppShell from '../components/AppShell'
+import PageHeader from '../components/ui/PageHeader'
+import Card from '../components/ui/Card'
+import Button from '../components/ui/Button'
+import Section from '../components/ui/Section'
 
 function getDoseStatusMeta(dose) {
   if (dose.status === 'done') {
@@ -39,7 +43,7 @@ function getDoseStatusMeta(dose) {
   }
   return {
     label: 'Akan datang',
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
+    badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
   }
 }
 
@@ -57,6 +61,16 @@ function SchedulePage() {
     () => generateDailyDoses(schedules, logs, todayStr, now),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [schedules, logs, todayStr]
+  )
+
+  // Pisahkan kelompok "Terlambat" dan "Hari Ini" (dosis hari ini selain terlambat)
+  const lateDoses = useMemo(
+    () => todayDoses.filter((d) => d.status === 'late'),
+    [todayDoses]
+  )
+  const nonLateTodayDoses = useMemo(
+    () => todayDoses.filter((d) => d.status !== 'late'),
+    [todayDoses]
   )
 
   // Riwayat 3 hari terakhir (kemarin, 2 hari lalu, 3 hari lalu) — hanya baca
@@ -92,39 +106,86 @@ function SchedulePage() {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 pb-28">
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
-        <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">
-              Jadwal Minum Obat
-            </h1>
-            <p className="text-xs text-slate-600 mt-0.5">
-              {formatJakartaDateLabel(todayStr)} (WIB)
+  const renderDoseCard = (dose) => {
+    const meta = getDoseStatusMeta(dose)
+    const isMarking = markingKey === dose.key
+
+    return (
+      <Card key={dose.key} padding="p-4 sm:p-5" className="space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 space-y-1">
+            <div className="text-base font-bold text-blue-800">
+              Pukul {dose.time} WIB
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 break-words">
+              {dose.drug_name}
+            </h3>
+            <p className="text-base text-slate-700 break-words">
+              Dosis: {dose.dose}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={loading}
-            className="min-h-[44px] px-3.5 py-2 border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-xl transition"
-          >
-            Segarkan
-          </button>
-        </div>
-      </header>
 
-      <main className="max-w-md mx-auto px-4 py-5 space-y-5">
+          <span
+            className={`shrink-0 px-3 py-1 rounded-full text-base font-semibold border ${meta.badgeClass}`}
+          >
+            {meta.label}
+          </span>
+        </div>
+
+        {dose.status === 'done' ? (
+          <div className="text-base text-slate-700 pt-2 border-t border-slate-100">
+            Dicatat pada: {formatDateTimeIndonesian(dose.done_at)}
+          </div>
+        ) : (
+          <Button
+            type="button"
+            variant={dose.canMarkDone ? 'primary' : 'secondary'}
+            pill
+            fullWidth
+            disabled={!dose.canMarkDone || markingKey !== null}
+            onClick={() => handleMarkDone(dose)}
+          >
+            {isMarking
+              ? 'Menyimpan...'
+              : dose.canMarkDone
+                ? 'Sudah diminum'
+                : 'Belum masuk waktu minum'}
+          </Button>
+        )}
+      </Card>
+    )
+  }
+
+  return (
+    <AppShell role="patient">
+      <div className="space-y-6">
+        <PageHeader
+          badge="Pengingat Harian"
+          title="Jadwal Minum Obat"
+          subtitle={`${formatJakartaDateLabel(todayStr)} (WIB)`}
+          action={
+            <Button
+              type="button"
+              variant="secondary"
+              pill
+              disabled={loading}
+              onClick={refresh}
+              className="border-white/40 bg-white text-blue-800 hover:bg-blue-50 shadow-sm"
+            >
+              Segarkan
+            </Button>
+          }
+        />
+
         {/* Teks anjuran wajib tanpa saran medis */}
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-sm text-emerald-950 font-medium leading-relaxed">
+        <div className="p-4 sm:p-5 bg-blue-50 border border-blue-200 rounded-[var(--radius-card)] text-base text-blue-950 font-medium leading-relaxed">
           {MEDICATION_DISCLAIMER}
         </div>
 
         {actionNotice && (
           <div
             role="status"
-            className="p-3.5 bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-medium rounded-xl"
+            className="p-4 bg-emerald-50 border border-emerald-300 text-emerald-950 text-base font-medium rounded-2xl"
           >
             {actionNotice}
           </div>
@@ -133,167 +194,117 @@ function SchedulePage() {
         {actionError && (
           <div
             role="alert"
-            className="p-3.5 bg-rose-50 border border-rose-300 text-rose-900 text-sm font-medium rounded-xl"
+            className="p-4 bg-rose-50 border border-rose-300 text-rose-950 text-base font-medium rounded-2xl"
           >
             {actionError}
           </div>
         )}
 
         {loading && (
-          <div className="py-12 text-center space-y-3">
-            <div className="inline-block w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm font-medium text-slate-600">Memuat jadwal minum obat...</p>
-          </div>
+          <Card className="py-12 text-center space-y-3">
+            <div className="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+            <p className="text-base font-medium text-slate-700">Memuat jadwal minum obat...</p>
+          </Card>
         )}
 
         {!loading && error && (
-          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 text-center space-y-3">
-            <p className="text-sm font-medium text-rose-800">{error}</p>
-            <button
-              type="button"
-              onClick={refresh}
-              className="min-h-[44px] px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition"
-            >
+          <Card className="bg-rose-50 border-rose-200 text-center space-y-4">
+            <p className="text-base font-medium text-rose-900">{error}</p>
+            <Button type="button" variant="danger" pill onClick={refresh}>
               Coba Lagi
-            </button>
-          </div>
+            </Button>
+          </Card>
         )}
 
         {!loading && !error && (
-          <>
-            {/* Daftar Dosis Hari Ini */}
-            <section aria-label="Dosis Hari Ini" className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900">Dosis Hari Ini</h2>
-
-              {todayDoses.length === 0 ? (
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-2 shadow-sm">
-                  <p className="text-base font-semibold text-slate-800">
-                    Tidak ada jadwal minum obat hari ini
-                  </p>
-                  <p className="text-sm text-slate-600">
-                    Jadwal minum obat Anda akan muncul di sini setelah ditambahkan oleh perawat.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {todayDoses.map((dose) => {
-                    const meta = getDoseStatusMeta(dose)
-                    const isMarking = markingKey === dose.key
-
-                    return (
-                      <div
-                        key={dose.key}
-                        className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="text-sm font-bold text-emerald-800">
-                              Pukul {dose.time} WIB
-                            </div>
-                            <h3 className="text-lg font-bold text-slate-900 break-words">
-                              {dose.drug_name}
-                            </h3>
-                            <p className="text-sm text-slate-700 break-words">
-                              Dosis: {dose.dose}
-                            </p>
-                          </div>
-
-                          <span
-                            className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold border ${meta.badgeClass}`}
-                          >
-                            {meta.label}
-                          </span>
-                        </div>
-
-                        {dose.status === 'done' ? (
-                          <div className="text-xs text-slate-500 pt-1 border-t border-slate-100">
-                            Dicatat pada: {formatDateTimeIndonesian(dose.done_at)}
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={!dose.canMarkDone || markingKey !== null}
-                            onClick={() => handleMarkDone(dose)}
-                            className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl text-base font-semibold transition shadow-sm ${
-                              dose.canMarkDone
-                                ? 'bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white'
-                                : 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
-                            }`}
-                          >
-                            {isMarking
-                              ? 'Menyimpan...'
-                              : dose.canMarkDone
-                                ? 'Sudah diminum'
-                                : 'Belum masuk waktu minum'}
-                          </button>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Kolom Kiri: Terlambat + Hari Ini */}
+            <div className="lg:col-span-7 space-y-6">
+              {lateDoses.length > 0 && (
+                <Section title="Terlambat">
+                  <div className="space-y-3">
+                    {lateDoses.map(renderDoseCard)}
+                  </div>
+                </Section>
               )}
-            </section>
 
-            {/* Riwayat 3 Hari Terakhir (Hanya Baca) */}
-            <section aria-label="Riwayat 3 Hari Terakhir" className="space-y-3 pt-2">
-              <h2 className="text-lg font-bold text-slate-900">
-                Riwayat 3 Hari Terakhir
-              </h2>
+              <Section title="Hari Ini">
+                {todayDoses.length === 0 ? (
+                  <Card className="text-center space-y-2">
+                    <p className="text-lg font-bold text-slate-900">
+                      Tidak ada jadwal minum obat hari ini
+                    </p>
+                    <p className="text-base text-slate-700">
+                      Jadwal minum obat Anda akan muncul di sini setelah ditambahkan oleh perawat.
+                    </p>
+                  </Card>
+                ) : nonLateTodayDoses.length === 0 ? (
+                  <Card className="text-center">
+                    <p className="text-base text-slate-700">
+                      Semua dosis hari ini yang belum diminum berada pada bagian Terlambat di atas.
+                    </p>
+                  </Card>
+                ) : (
+                  <div className="space-y-3">
+                    {nonLateTodayDoses.map(renderDoseCard)}
+                  </div>
+                )}
+              </Section>
+            </div>
 
-              {pastThreeDays.length === 0 ? (
-                <div className="bg-white border border-dashed border-slate-200 rounded-2xl p-5 text-center text-sm text-slate-500">
-                  Belum ada riwayat jadwal obat dalam 3 hari terakhir.
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {pastThreeDays.map((day) => (
-                    <div
-                      key={day.dateStr}
-                      className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5"
-                    >
-                      <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
-                        {day.label}
-                      </h3>
-                      <div className="divide-y divide-slate-100">
-                        {day.doses.map((dose) => {
-                          const meta = getDoseStatusMeta(dose)
-                          return (
-                            <div
-                              key={dose.key}
-                              className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
-                            >
-                              <div className="min-w-0">
-                                <p className="text-sm font-semibold text-slate-900 break-words">
-                                  {dose.time} WIB — {dose.drug_name}
-                                </p>
-                                <p className="text-xs text-slate-600 break-words">
-                                  {dose.dose}
-                                </p>
-                              </div>
-                              <span
-                                className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${meta.badgeClass}`}
+            {/* Kolom Kanan: Riwayat 3 Hari Terakhir (Hanya Baca) */}
+            <div className="lg:col-span-5">
+              <Section title="Riwayat 3 Hari Terakhir">
+                {pastThreeDays.length === 0 ? (
+                  <Card className="border-dashed border-slate-300 text-center text-base text-slate-700">
+                    Belum ada riwayat jadwal obat dalam 3 hari terakhir.
+                  </Card>
+                ) : (
+                  <div className="space-y-4">
+                    {pastThreeDays.map((day) => (
+                      <Card key={day.dateStr} padding="p-4 sm:p-5" className="space-y-3">
+                        <h3 className="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">
+                          {day.label}
+                        </h3>
+                        <div className="divide-y divide-slate-100">
+                          {day.doses.map((dose) => {
+                            const meta = getDoseStatusMeta(dose)
+                            return (
+                              <div
+                                key={dose.key}
+                                className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-2"
                               >
-                                {dose.status === 'done'
-                                  ? dose.isLateDone
-                                    ? 'Sudah (terlambat)'
-                                    : 'Sudah'
-                                  : 'Terlewat'}
-                              </span>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </>
+                                <div className="min-w-0">
+                                  <p className="text-base font-semibold text-slate-900 break-words">
+                                    {dose.time} WIB — {dose.drug_name}
+                                  </p>
+                                  <p className="text-base text-slate-700 break-words">
+                                    {dose.dose}
+                                  </p>
+                                </div>
+                                <span
+                                  className={`shrink-0 px-3 py-1 rounded-full text-base font-semibold border ${meta.badgeClass}`}
+                                >
+                                  {dose.status === 'done'
+                                    ? dose.isLateDone
+                                      ? 'Sudah (terlambat)'
+                                      : 'Sudah'
+                                    : 'Terlewat'}
+                                </span>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </Section>
+            </div>
+          </div>
         )}
-      </main>
-
-      <BottomNavbar />
-    </div>
+      </div>
+    </AppShell>
   )
 }
 
