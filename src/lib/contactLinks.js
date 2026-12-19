@@ -56,7 +56,14 @@ export function buildWaLink(rawWa) {
     return null
   }
 
-  let cleaned = rawWa.trim()
+  const trimmed = rawWa.trim()
+
+  // Tolak jika ada karakter di luar digit, spasi, -, (, ), dan awalan +
+  if (!/^\+?[0-9\s\-()]+$/.test(trimmed)) {
+    return null
+  }
+
+  let cleaned = trimmed
 
   // Jika ada awalan +, buang tanda +
   if (cleaned.startsWith('+')) {

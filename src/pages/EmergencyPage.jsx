@@ -26,7 +26,8 @@ function EmergencyPage() {
     return groups
   }, [contacts])
 
-  const typeOrder = ['nurse', 'hospital', 'ambulance']
+  // Urutan tampil: Ambulans/IGD, Rumah Sakit, lalu Perawat
+  const typeOrder = ['ambulance', 'hospital', 'nurse']
 
   return (
     <div className="min-h-screen bg-slate-50 pb-28">
@@ -40,6 +41,10 @@ function EmergencyPage() {
       </header>
 
       <main className="max-w-md mx-auto px-4 py-5 space-y-6">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900 font-medium leading-relaxed">
+          Perawat tidak selalu dapat dihubungi. Untuk keadaan gawat langsung hubungi ambulans atau datang ke IGD.
+        </div>
+
         {loading && (
           <div className="py-16 text-center space-y-3">
             <div className="inline-block w-8 h-8 border-4 border-rose-600 border-t-transparent rounded-full animate-spin" />
