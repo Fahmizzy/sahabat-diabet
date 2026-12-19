@@ -7,8 +7,8 @@ Dokumen rujukan utama:
 - **Total Halaman PDF**: 169 halaman (penomoran halaman tercetak `-2-` s.d. `-169-` sama dengan nomor halaman PDF)
 
 ## Status Tinjauan
-- **Artikel 01–07**: Disetujui pembimbing (tanggal: `[diisi pemilik]`); terbit di proyek pengembangan.
-- **Artikel 08–10**: Menunggu keputusan pembimbing (tetap berstatus DRAFT).
+- **Artikel 01–07**: DITINJAU dan disetujui pembimbing (tanggal: `[diisi pemilik]`); terbit di proyek pengembangan.
+- **Artikel 08–10**: DITINJAU dan difinalkan sesuai PNPK DM2 2026 serta ketentuan aplikasi; siap diterbitkan melalui `supabase/10_terbitkan_artikel_08_10.sql`.
 - **Video kandidat (`video-kandidat.md`)**: Belum diverifikasi.
 
 ---
@@ -88,20 +88,25 @@ Dokumen rujukan utama:
 ### 08 — Mengenali Gula Darah Rendah (`08-mengenali-gula-darah-rendah.md`)
 | Pernyataan Penting | Halaman PNPK | Status |
 |---|---|---|
-| Definisi hipoglikemia: glukosa darah < 70 mg/dL | Hal. 71, 145 (Tabel 32) | SESUAI SUMBER |
-| Kelompok lebih berisiko (pengguna insulin/pemacu sekresi insulin, gangguan ginjal/hati, usia lanjut, durasi DM lama, *hypoglycemia unawareness*) | Hal. 71, 143 | SESUAI SUMBER |
-| Gejala otonom/adrenergik dan neuroglikopenik | Hal. 71, 145 (Tabel 31) | SESUAI SUMBER |
-| Klasifikasi derajat 1 (54 sampai kurang dari 70 mg/dL), derajat 2 (<54 mg/dL), derajat 3 (perubahan mental/gangguan fisik perlu bantuan) | Hal. 145 (Tabel 32) | SESUAI SUMBER |
-| Anjuran penutup menghubungi perawat/fasilitas kesehatan bila gejala muncul atau nilai di bawah batas aplikasi | — | PERLU PERSETUJUAN |
+| Definisi hipoglikemia: kadar glukosa darah < 70 mg/dL | Hal. 71, 145 (Tabel 32) | SESUAI SUMBER |
+| Pada usia lanjut dampaknya berbahaya dan perbaikan kesadaran sering lebih lambat | Hal. 71 | SESUAI SUMBER |
+| Kelompok lebih berisiko (insulin/pemacu sekresi insulin, gangguan ginjal/hati, usia lanjut, durasi DM lama, *hypoglycemia unawareness*) | Hal. 71, 143 | SESUAI SUMBER |
+| Gejala otonom/adrenergik (lapar, berkeringat, pucat, berdebar, gemetar, gelisah, kesemutan) dan neuroglikopenik (lemah, lesu, pusing, bingung/perubahan sikap/gangguan kognitif, pandangan kabur/ganda, kejang, koma) | Hal. 71, 145 (Tabel 31) | SESUAI SUMBER |
+| Klasifikasi derajat 1 (54 sampai kurang dari 70 mg/dL), derajat 2 (< 54 mg/dL), derajat 3 (perubahan mental/gangguan fisik perlu bantuan) | Hal. 145 (Tabel 32) | SESUAI SUMBER |
+| Sebagian pasien tetap bergejala walau glukosa normal, dan sebagian tidak bergejala walau glukosa rendah | Hal. 142 | SESUAI SUMBER |
+| Anjuran menghubungi perawat/fasilitas kesehatan bila gejala muncul atau hasil aplikasi berlabel "Rendah" (tanpa langkah pertolongan pertama) | — | KETENTUAN APLIKASI (bukan kutipan PNPK) |
 
 ### 09 — Mengenali Gula Darah Sangat Tinggi (`09-mengenali-gula-darah-sangat-tinggi.md`)
 | Pernyataan Penting | Halaman PNPK | Status |
 |---|---|---|
-| Rincian daftar gejala klasik hiperglikemia bagi pasien tidak terurai di PDF | Hal. 11, 12, 152 (hanya istilah) | BELUM ADA SUMBER |
-| Ketoasidosis diabetik (KAD) dan Status Hiperglikemi Hiperosmolar (SHH: osmolaritas darah sangat meningkat disertai kadar glukosa sangat tinggi, tanpa tanda asidosis menonjol) adalah penyulit akut serius dan memerlukan perawatan rumah sakit | Hal. 16, 71, 136, 150 | SESUAI SUMBER |
+| KAD adalah komplikasi akut serius akibat kekurangan insulin berat disertai peningkatan glukosa darah, dehidrasi berat, keton plasma, serta tanda/gejala asidosis | Hal. 71, 136 | SESUAI SUMBER |
+| SHH adalah komplikasi akut serius akibat peningkatan glukosa darah sangat tinggi dan osmolaritas darah sangat meningkat, tanpa tanda dan gejala asidosis | Hal. 71, 136 | SESUAI SUMBER |
+| KAD dan SHH memiliki morbiditas dan mortalitas tinggi sehingga memerlukan perawatan di rumah sakit | Hal. 16, 71, 150 | SESUAI SUMBER |
+| Arti label "Di atas target" di aplikasi (melebihi batas target kendali tabel rujukan) dan anjuran menghubungi perawat | — | KETENTUAN APLIKASI (bukan kutipan PNPK) |
 
 ### 10 — Kapan Menghubungi Perawat (`10-kapan-menghubungi-perawat.md`)
 | Pernyataan Penting | Halaman PNPK | Status |
 |---|---|---|
-| Aplikasi bukan alat diagnosis dan tidak menggantikan layanan gawat darurat; rujukan krisis ke rumah sakit | Hal. 16, 71, 150 & Aturan Proyek | SESUAI SUMBER |
-| Daftar tanda/gejala khusus yang perlu dilaporkan ke perawat atau langsung ke IGD untuk pasien | — | BELUM ADA SUMBER / PERLU PERSETUJUAN |
+| Aplikasi bukan alat diagnosis dan tidak menggantikan layanan gawat darurat medis | Aturan Proyek | KETENTUAN APLIKASI (bukan kutipan PNPK) |
+| Ketentuan menghubungi perawat: hasil berlabel "Rendah" / gejala hipoglikemia (artikel 08), hasil berulang "Di atas target" (artikel 09), jadwal obat "Terlambat"/terlewat, atau bingung/kurang sehat | — | KETENTUAN APLIKASI (bukan kutipan PNPK) |
+| Keadaan gawat (penurunan kesadaran, kejang, kecurigaan keadaan darurat gula darah sangat tinggi yang butuh rumah sakit) diarahkan ke menu Darurat / IGD | Hal. 16, 71, 136, 145, 150 & Aturan Proyek | SESUAI SUMBER & KETENTUAN APLIKASI |

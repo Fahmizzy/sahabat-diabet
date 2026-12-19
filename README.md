@@ -40,6 +40,14 @@ Jika menyiapkan proyek Supabase baru dari awal, jalankan berkas SQL di folder `s
 1. `supabase/01_schema.sql` — skema tabel, fungsi, trigger, dan view.
 2. `supabase/02_rls.sql` — kebijakan Row Level Security (RLS) dan pembatasan hak kolom.
 3. `supabase/03_seed.sql` — data awal nilai rujukan dan kontak darurat contoh.
-4. `supabase/09_konten_edukasi.sql` — memasukkan artikel edukasi sebagai draf (`published = false`), lalu terbitkan artikel yang telah disetujui melalui blok komentar penerbitan di dalam berkas `09_konten_edukasi.sql`.
+4. `supabase/09_konten_edukasi.sql` — memasukkan artikel edukasi 01–10 sebagai draf (`published = false`).
+5. `supabase/10_terbitkan_artikel_08_10.sql` — memperbarui dan menerbitkan artikel 08–10.
+6. Publikasikan **Blok A** di dalam `supabase/09_konten_edukasi.sql` untuk menerbitkan artikel 01–07.
 
 > **Catatan:** `supabase/08_sumber_rujukan_rendah.sql` **tidak diperlukan** pada database baru karena `03_seed.sql` sudah memuat sumber rujukan terbaru.
+
+## Keterbatasan Konten Edukasi & Rujukan
+
+- **Celah nilai `70–79 mg/dL`**: Pada `03_seed.sql` saat ini, rentang `70–79 mg/dL` masuk kategori `"Dalam target"`, sedangkan sasaran glukosa darah preprandial kapiler pada Tabel 14 PNPK DM2 2026 (hal. 64) adalah `80–130 mg/dL`.
+- **Pertolongan pertama hipoglikemia tidak disertakan**: Artikel 08 hanya memuat pengenalan definisi, derajat, dan gejala hipoglikemia tanpa langkah pertolongan pertama.
+- **Isi artikel 10 adalah ketentuan aplikasi**: Kriteria kapan menghubungi perawat pada artikel 10 disusun sebagai ketentuan alur penggunaan aplikasi SahabatDiabet (bukan kriteria klinis terpisah dari PNPK).

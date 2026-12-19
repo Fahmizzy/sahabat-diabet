@@ -1,6 +1,6 @@
-<!-- STATUS: DRAFT, belum ditinjau pembimbing -->
+<!-- STATUS: DITINJAU; siap diterbitkan melalui supabase/10_terbitkan_artikel_08_10.sql -->
 
-Hipoglikemia adalah kondisi ketika kadar glukosa darah turun terlalu rendah, yaitu **kurang dari 70 mg/dL**. Penurunan kadar gula darah ini perlu diwaspadai oleh setiap penyandang diabetes karena dapat berdampak serius apabila tidak segera dikenali, terutama pada pasien lanjut usia.
+Hipoglikemia adalah kondisi ketika kadar glukosa darah turun terlalu rendah, yaitu **kurang dari 70 mg/dL**. Penurunan kadar gula darah ini perlu diwaspadai oleh setiap penyandang diabetes, terutama pada pasien lanjut usia karena dampaknya dapat berbahaya dan pemulihan kesadarannya lebih lambat.
 
 Menurut pedoman klinis nasional, kondisi ini lebih berisiko dialami oleh pasien yang menggunakan insulin atau obat penurun gula darah golongan pemacu sekresi insulin, pasien dengan gangguan fungsi ginjal atau hati, pasien lanjut usia, riwayat lama menderita diabetes, atau pasien dengan gangguan kesadaran terhadap tanda gula darah rendah.
 
@@ -21,9 +21,9 @@ Pedoman klinis mengelompokkan gejala gula darah rendah menjadi dua kelompok utam
 
 Berdasarkan tingkat keparahannya, pedoman membagi hipoglikemia menjadi derajat 1 (glukosa darah 54 sampai kurang dari 70 mg/dL), derajat 2 (kurang dari 54 mg/dL), dan derajat 3 apabila terjadi perubahan mental atau gangguan fisik yang memerlukan bantuan orang lain.
 
-Perlu diingat bahwa sebagian orang dapat tetap merasa bergejala meskipun kadarnya tampak normal, dan sebaliknya ada pula yang tidak merasakan gejala walau gula darahnya sudah rendah.
+Perlu diingat bahwa sebagian orang dapat tetap menunjukkan gejala meskipun kadar glukosa darahnya tampak normal, dan sebaliknya sebagian orang tidak merasakan gejala meskipun kadar glukosa darahnya rendah.
 
-[PERLU PERSETUJUAN PEMBIMBING] Segera hubungi perawat atau fasilitas kesehatan terdekat apabila Anda merasakan gejala di atas atau hasil glukometer menunjukkan nilai di bawah batas target rendah pada aplikasi.
+Sebagai ketentuan penggunaan aplikasi SahabatDiabet, apabila gejala di atas muncul atau hasil pemeriksaan Anda di aplikasi berlabel **"Rendah"**, segera hubungi perawat pendamping atau fasilitas kesehatan terdekat.
 
 ## Sumber
 
