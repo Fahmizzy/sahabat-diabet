@@ -1,4 +1,4 @@
-<!-- STATUS: DRAFT, belum ditinjau pembimbing -->
+<!-- STATUS: DITINJAU dan disetujui pembimbing; terbit di proyek pengembangan -->
 
 Pengaturan pola makan yang sehat dan seimbang merupakan bagian penting dalam menjaga kendali gula darah, berat badan, tekanan darah, dan kadar kolesterol. Dalam pedoman pelayanan klinis nasional, perencanaan makan bersifat pribadi karena kebutuhan setiap orang berbeda-beda sesuai kondisi kesehatan, kebiasaan sehari-hari, serta pengobatan yang sedang dijalani.
 

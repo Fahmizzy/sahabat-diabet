@@ -1,4 +1,4 @@
-<!-- STATUS: DRAFT, belum ditinjau pembimbing -->
+<!-- STATUS: DITINJAU dan disetujui pembimbing; terbit di proyek pengembangan -->
 
 Pemantauan glukosa darah mandiri (PGDM) adalah pemeriksaan kadar gula darah menggunakan alat glukometer dengan mengambil setetes darah dari ujung jari (darah kapiler). Alat pengukur berbahan reagen kering yang banyak tersedia cukup praktis dan hasilnya dapat dipercaya selama alat dirawat dan dikalibrasi dengan baik serta digunakan sesuai petunjuk standar.
 

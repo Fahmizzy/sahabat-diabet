@@ -1,4 +1,4 @@
-<!-- STATUS: DRAFT, belum ditinjau pembimbing -->
+<!-- STATUS: DITINJAU dan disetujui pembimbing; terbit di proyek pengembangan -->
 
 Latihan fisik yang dilakukan secara teratur sangat bermanfaat bagi penyandang diabetes melitus tipe 2. Selain menjaga kebugaran tubuh, olahraga rutin membantu menurunkan berat badan berlebih dan memperbaiki kepekaan tubuh terhadap insulin, sehingga kadar gula darah dapat lebih terkendali.
 

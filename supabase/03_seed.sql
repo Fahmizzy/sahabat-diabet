@@ -49,19 +49,10 @@ ON CONFLICT DO NOTHING;
 
 -- ------------------------------------------------------------------------------
 -- 2. ARTIKEL EDUKASI KESEHATAN
--- TODO: Verifikasi materi prinsip 3J ke pedoman gizi DM resmi bersama pembimbing.
--- TODO: Tambahkan artikel tanda bahaya hipoglikemia/hiperglikemia & kapan ke fasilitas kesehatan
---       HANYA setelah materi terverifikasi dari pembimbing tersedia.
+-- Artikel contoh dihapus agar database baru tidak berisi duplikat/artikel contoh.
+-- Konten edukasi dimasukkan sebagai draf melalui supabase/09_konten_edukasi.sql,
+-- lalu diterbitkan sesuai persetujuan pembimbing.
 -- ------------------------------------------------------------------------------
-INSERT INTO public.education_articles (title, category, content, video_url, published) VALUES
-(
-  'Pentingnya Menjaga Pola Makan dan Gula Darah Stabil (Contoh)',
-  'Nutrisi & Gaya Hidup',
-  E'# Pentingnya Menjaga Pola Makan dan Gula Darah Stabil\n\n### Prinsip Pola Makan (3J):\n1. **Jadwal:** Makan tepat waktu (3 kali makan utama, 2-3 kali selingan ringan).\n2. **Jumlah:** Porsi disesuaikan dengan kebutuhan kalori dan aktivitas.\n3. **Jenis:** Batasi karbohidrat sederhana (gula pasir, sirup, kue manis), perbanyak serat dan protein (ikan, putih telur, tahu/tempe).\n\n*Konsultasikan rencana gizi Anda dengan perawat atau ahli gizi.*',
-  NULL,
-  true
-)
-ON CONFLICT DO NOTHING;
 
 -- ------------------------------------------------------------------------------
 -- 3. KONTAK DARURAT UMUM

@@ -1,4 +1,4 @@
-<!-- STATUS: DRAFT, belum ditinjau pembimbing -->
+<!-- STATUS: DITINJAU dan disetujui pembimbing; terbit di proyek pengembangan -->
 
 Diabetes melitus (DM) adalah kondisi menahun ketika kadar gula atau glukosa di dalam darah meningkat. Menurut pedoman klinis nasional, peningkatan ini terjadi karena tubuh mengalami gangguan dalam menghasilkan hormon insulin, atau sel tubuh tidak dapat menggunakan insulin dengan optimal untuk mengolah glukosa sebagai sumber energi.
 

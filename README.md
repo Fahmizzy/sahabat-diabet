@@ -32,3 +32,14 @@ SahabatDiabet adalah prototipe aplikasi web *self-monitoring* diabetes melitus d
    npm run dev
    ```
    Aplikasi dapat diakses melalui browser pada alamat lokal yang ditampilkan di terminal (biasanya `http://localhost:5173`).
+
+## Urutan untuk Database BARU (Supabase)
+
+Jika menyiapkan proyek Supabase baru dari awal, jalankan berkas SQL di folder `supabase/` secara berurutan di SQL Editor:
+
+1. `supabase/01_schema.sql` — skema tabel, fungsi, trigger, dan view.
+2. `supabase/02_rls.sql` — kebijakan Row Level Security (RLS) dan pembatasan hak kolom.
+3. `supabase/03_seed.sql` — data awal nilai rujukan dan kontak darurat contoh.
+4. `supabase/09_konten_edukasi.sql` — memasukkan artikel edukasi sebagai draf (`published = false`), lalu terbitkan artikel yang telah disetujui melalui blok komentar penerbitan di dalam berkas `09_konten_edukasi.sql`.
+
+> **Catatan:** `supabase/08_sumber_rujukan_rendah.sql` **tidak diperlukan** pada database baru karena `03_seed.sql` sudah memuat sumber rujukan terbaru.

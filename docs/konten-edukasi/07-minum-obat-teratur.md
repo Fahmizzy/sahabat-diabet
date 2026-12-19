@@ -1,4 +1,4 @@
-<!-- STATUS: DRAFT, belum ditinjau pembimbing -->
+<!-- STATUS: DITINJAU dan disetujui pembimbing; terbit di proyek pengembangan -->
 
 Penggunaan obat diabetes secara aman dan teratur merupakan salah satu perilaku hidup sehat utama dalam mengelola diabetes melitus. Ketika perubahan pola makan dan aktivitas fisik dilakukan bersamaan dengan pengobatan yang dianjurkan, risiko munculnya komplikasi jangka pendek maupun jangka panjang dapat ditekan.
 

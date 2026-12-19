@@ -1,4 +1,4 @@
-<!-- STATUS: DRAFT, belum ditinjau pembimbing -->
+<!-- STATUS: DITINJAU dan disetujui pembimbing; terbit di proyek pengembangan -->
 
 Setelah Anda memasukkan angka hasil pemeriksaan glukometer pada menu Gula Darah, sistem akan mengelompokkan hasil tersebut secara otomatis berdasarkan tabel nilai rujukan yang tersimpan di dalam aplikasi. Pengelompokan ini dilengkapi warna dan label teks agar mudah dibaca.
 

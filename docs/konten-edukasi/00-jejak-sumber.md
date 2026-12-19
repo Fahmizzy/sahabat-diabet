@@ -6,6 +6,11 @@ Dokumen rujukan utama:
 - **Tahun**: 2026
 - **Total Halaman PDF**: 169 halaman (penomoran halaman tercetak `-2-` s.d. `-169-` sama dengan nomor halaman PDF)
 
+## Status Tinjauan
+- **Artikel 01–07**: Disetujui pembimbing (tanggal: `[diisi pemilik]`); terbit di proyek pengembangan.
+- **Artikel 08–10**: Menunggu keputusan pembimbing (tetap berstatus DRAFT).
+- **Video kandidat (`video-kandidat.md`)**: Belum diverifikasi.
+
 ---
 
 ## Ringkasan Ekstraksi Sumber (Langkah A)
