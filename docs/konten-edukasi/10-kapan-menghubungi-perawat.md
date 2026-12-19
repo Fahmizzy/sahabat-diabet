@@ -1,7 +1,5 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Kapan Harus Menghubungi Perawat atau Layanan Darurat
-
 *(Kerangka artikel — isi klinis menunggu penyusunan dan persetujuan pembimbing)*
 
 Aplikasi SahabatDiabet dirancang untuk membantu Anda mencatat gula darah dan mengingat jadwal minum obat sehari-hari. Aplikasi ini **bukan alat diagnosis** dan **tidak menggantikan layanan gawat darurat medis**.

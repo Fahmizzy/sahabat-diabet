@@ -45,9 +45,9 @@ Dokumen rujukan utama:
 | Pernyataan Penting | Halaman PNPK | Status |
 |---|---|---|
 | PGDM memakai darah kapiler (ujung jari) dan glukometer yang terkalibrasi baik | Hal. 10, 62 | SESUAI SUMBER |
-| Dianjurkan pada pasien dengan insulin multipel, pemacu sekresi insulin, rencana hamil/hamil, hipoglikemia berulang, atau HbA1c belum capai target | Hal. 62 | SESUAI SUMBER |
+| Dianjurkan bagi pasien dengan rencana/terapi insulin (mis. rencana hamil, hamil dengan hiperglikemia, hipoglikemia berulang, HbA1c belum capai target), insulin multipel, atau pemacu sekresi insulin | Hal. 62 | SESUAI SUMBER |
 | Waktu pemeriksaan utama: sebelum makan, 2 jam sesudah makan, dan sebelum tidur malam | Hal. 62–63 (Tabel 13) | SESUAI SUMBER |
-| Frekuensi pemeriksaan ditentukan oleh perawat atau dokter sesuai kestabilan kendali | Hal. 63 (Tabel 13) | SESUAI SUMBER |
+| Frekuensi pemeriksaan ditentukan oleh perawat atau dokter | Hal. 63 (Tabel 13 poin 2–3) | TAMBAHAN PENULIS APLIKASI, selaras Tabel 13 poin 2-3 (hal. 63) |
 
 ### 04 — Cara Membaca Hasil Gula Darah di Aplikasi (`04-cara-membaca-hasil-di-aplikasi.md`)
 | Pernyataan Penting | Halaman PNPK / Seed | Status |
@@ -68,9 +68,9 @@ Dokumen rujukan utama:
 ### 06 — Tetap Aktif Bergerak (`06-tetap-aktif-bergerak.md`)
 | Pernyataan Penting | Halaman PNPK | Status |
 |---|---|---|
-| Aktivitas rumah tangga sehari-hari bukan termasuk latihan jasmani terstruktur | Hal. 30 | SESUAI SUMBER |
+| Kegiatan sehari-hari biasa bukan termasuk latihan jasmani terstruktur | Hal. 30 | SESUAI SUMBER |
 | Latihan aerobik intensitas sedang (jalan cepat, bersepeda santai, jogging, berenang) 3–5 hari/minggu, total sekitar 150 menit/minggu, jeda ≤ 2 hari berturut-turut | Hal. 30–31 | SESUAI SUMBER |
-| *Resistance training* 2–3 kali/minggu sesuai petunjuk dokter; latihan intensitas tinggi perlu pemeriksaan medis dulu | Hal. 31–32 | SESUAI SUMBER |
+| Latihan intensitas tinggi perlu pemeriksaan medis dulu; bila ada penyulit diabetes, jenis latihan ditentukan dokter | Hal. 31–32 | SESUAI SUMBER |
 | Ambang gula darah sebelum latihan (hal. 31) sengaja tidak dicantumkan untuk pasien (sesuai batasan tugas) | — | SESUAI SUMBER |
 
 ### 07 — Pentingnya Minum Obat Secara Teratur (`07-minum-obat-teratur.md`)
@@ -86,14 +86,14 @@ Dokumen rujukan utama:
 | Definisi hipoglikemia: glukosa darah < 70 mg/dL | Hal. 71, 145 (Tabel 32) | SESUAI SUMBER |
 | Kelompok lebih berisiko (pengguna insulin/pemacu sekresi insulin, gangguan ginjal/hati, usia lanjut, durasi DM lama, *hypoglycemia unawareness*) | Hal. 71, 143 | SESUAI SUMBER |
 | Gejala otonom/adrenergik dan neuroglikopenik | Hal. 71, 145 (Tabel 31) | SESUAI SUMBER |
-| Klasifikasi derajat 1 (<70–≥54 mg/dL), derajat 2 (<54 mg/dL), derajat 3 (perubahan mental/gangguan fisik perlu bantuan) | Hal. 145 (Tabel 32) | SESUAI SUMBER |
+| Klasifikasi derajat 1 (54 sampai kurang dari 70 mg/dL), derajat 2 (<54 mg/dL), derajat 3 (perubahan mental/gangguan fisik perlu bantuan) | Hal. 145 (Tabel 32) | SESUAI SUMBER |
 | Anjuran penutup menghubungi perawat/fasilitas kesehatan bila gejala muncul atau nilai di bawah batas aplikasi | — | PERLU PERSETUJUAN |
 
 ### 09 — Mengenali Gula Darah Sangat Tinggi (`09-mengenali-gula-darah-sangat-tinggi.md`)
 | Pernyataan Penting | Halaman PNPK | Status |
 |---|---|---|
 | Rincian daftar gejala klasik hiperglikemia bagi pasien tidak terurai di PDF | Hal. 11, 12, 152 (hanya istilah) | BELUM ADA SUMBER |
-| Ketoasidosis diabetik (KAD) dan Status Hiperglikemi Hiperosmolar (SHH) adalah penyulit akut serius dengan risiko kematian tinggi dan memerlukan perawatan rumah sakit | Hal. 16, 71, 136, 150 | SESUAI SUMBER |
+| Ketoasidosis diabetik (KAD) dan Status Hiperglikemi Hiperosmolar (SHH: osmolaritas darah sangat meningkat disertai kadar glukosa sangat tinggi, tanpa tanda asidosis menonjol) adalah penyulit akut serius dan memerlukan perawatan rumah sakit | Hal. 16, 71, 136, 150 | SESUAI SUMBER |
 
 ### 10 — Kapan Menghubungi Perawat (`10-kapan-menghubungi-perawat.md`)
 | Pernyataan Penting | Halaman PNPK | Status |

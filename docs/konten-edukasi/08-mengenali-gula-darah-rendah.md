@@ -1,7 +1,5 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Mengenali Gula Darah Rendah (Hipoglikemia)
-
 Hipoglikemia adalah kondisi ketika kadar glukosa darah turun terlalu rendah, yaitu **kurang dari 70 mg/dL**. Penurunan kadar gula darah ini perlu diwaspadai oleh setiap penyandang diabetes karena dapat berdampak serius apabila tidak segera dikenali, terutama pada pasien lanjut usia.
 
 Menurut pedoman klinis nasional, kondisi ini lebih berisiko dialami oleh pasien yang menggunakan insulin atau obat penurun gula darah golongan pemacu sekresi insulin, pasien dengan gangguan fungsi ginjal atau hati, pasien lanjut usia, riwayat lama menderita diabetes, atau pasien dengan gangguan kesadaran terhadap tanda gula darah rendah.
@@ -21,7 +19,7 @@ Pedoman klinis mengelompokkan gejala gula darah rendah menjadi dua kelompok utam
   - Pandangan menjadi kabur atau melihat ganda.
   - Penurunan kesadaran, kejang, hingga koma pada keadaan berat.
 
-Berdasarkan tingkat keparahannya, pedoman membagi hipoglikemia menjadi derajat 1 (glukosa darah kurang dari 70 hingga 54 mg/dL), derajat 2 (kurang dari 54 mg/dL), dan derajat 3 apabila terjadi perubahan mental atau gangguan fisik yang memerlukan bantuan orang lain.
+Berdasarkan tingkat keparahannya, pedoman membagi hipoglikemia menjadi derajat 1 (glukosa darah 54 sampai kurang dari 70 mg/dL), derajat 2 (kurang dari 54 mg/dL), dan derajat 3 apabila terjadi perubahan mental atau gangguan fisik yang memerlukan bantuan orang lain.
 
 Perlu diingat bahwa sebagian orang dapat tetap merasa bergejala meskipun kadarnya tampak normal, dan sebaliknya ada pula yang tidak merasakan gejala walau gula darahnya sudah rendah.
 

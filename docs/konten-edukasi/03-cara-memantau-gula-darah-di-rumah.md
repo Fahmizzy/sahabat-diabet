@@ -1,12 +1,10 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Cara Memantau Gula Darah di Rumah
-
 Pemantauan glukosa darah mandiri (PGDM) adalah pemeriksaan kadar gula darah menggunakan alat glukometer dengan mengambil setetes darah dari ujung jari (darah kapiler). Alat pengukur berbahan reagen kering yang banyak tersedia cukup praktis dan hasilnya dapat dipercaya selama alat dirawat dan dikalibrasi dengan baik serta digunakan sesuai petunjuk standar.
 
 ## Siapa yang Dianjurkan Memeriksa
 
-Pedoman pelayanan klinis menganjurkan pemantauan gula darah mandiri terutama bagi pasien yang menerima terapi insulin dosis multipel atau obat pemacu sekresi insulin. Pemantauan ini juga sangat dianjurkan pada kondisi khusus seperti wanita yang merencanakan kehamilan, ibu hamil dengan kadar gula darah tinggi, pasien yang sering mengalami gula darah rendah berulang, atau pasien yang nilai HbA1c-nya belum mencapai sasaran setelah terapi.
+Pedoman pelayanan klinis menganjurkan pemantauan gula darah mandiri terutama bagi pasien yang direncanakan mendapat terapi insulin maupun pasien yang menjalani terapi insulin, termasuk pada wanita yang merencanakan kehamilan, wanita hamil dengan kadar gula darah tinggi, kejadian hipoglikemia berulang, atau pasien dengan HbA1c yang belum mencapai target setelah terapi. Pemantauan ini juga dianjurkan bagi pasien yang mendapat terapi insulin dosis multipel atau obat pemacu sekresi insulin.
 
 ## Kapan Waktu Pemeriksaan Dilakukan
 

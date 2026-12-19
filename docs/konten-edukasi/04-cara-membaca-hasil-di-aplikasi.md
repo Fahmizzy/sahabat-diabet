@@ -1,7 +1,5 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Cara Membaca Hasil Gula Darah di Aplikasi
-
 Setelah Anda memasukkan angka hasil pemeriksaan glukometer pada menu Gula Darah, sistem akan mengelompokkan hasil tersebut secara otomatis berdasarkan tabel nilai rujukan yang tersimpan di dalam aplikasi. Pengelompokan ini dilengkapi warna dan label teks agar mudah dibaca.
 
 Penting untuk diingat bahwa pengelompokan di aplikasi **bukan merupakan diagnosis medis**. Hasil ini hanya membantu Anda dan perawat melihat posisi angka gula darah Anda terhadap batas rujukan yang dipakai aplikasi.

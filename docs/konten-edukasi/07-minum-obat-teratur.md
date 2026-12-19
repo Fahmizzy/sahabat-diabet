@@ -1,7 +1,5 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Pentingnya Minum Obat Secara Teratur
-
 Penggunaan obat diabetes secara aman dan teratur merupakan salah satu perilaku hidup sehat utama dalam mengelola diabetes melitus. Ketika perubahan pola makan dan aktivitas fisik dilakukan bersamaan dengan pengobatan yang dianjurkan, risiko munculnya komplikasi jangka pendek maupun jangka panjang dapat ditekan.
 
 Pedoman pelayanan klinis juga menekankan pentingnya memahami hubungan antara asupan makanan, aktivitas fisik, serta obat yang Anda konsumsi. Jadwal makan dan aktivitas harian yang tidak seimbang dengan waktu kerja obat dapat memengaruhi kestabilan gula darah. Karena itu, ikuti selalu jadwal dan aturan minum obat yang telah ditetapkan oleh dokter atau perawat Anda.

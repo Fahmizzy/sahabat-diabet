@@ -1,10 +1,8 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Komponen Pengelolaan Diabetes
-
 Mengelola diabetes melitus tipe 2 tidak hanya bergantung pada satu langkah saja, melainkan memerlukan gabungan beberapa kebiasaan sehat dan pemantauan rutin. Dalam pedoman pelayanan klinis nasional, penatalaksanaan diabetes dilakukan secara menyeluruh sejak awal agar kendali gula darah tetap terjaga dan risiko penyulit dapat ditekan.
 
-## Komponen Utama Pengelolaan di Rumah
+## Beberapa Komponen Utama Pengelolaan di Rumah
 
 Setiap penyandang diabetes dianjurkan untuk menjalankan komponen pengelolaan berikut secara teratur bersama pendampingan keluarga dan tenaga kesehatan:
 

@@ -1,7 +1,5 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Makan Sehat dan Seimbang
-
 Pengaturan pola makan yang sehat dan seimbang merupakan bagian penting dalam menjaga kendali gula darah, berat badan, tekanan darah, dan kadar kolesterol. Dalam pedoman pelayanan klinis nasional, perencanaan makan bersifat pribadi karena kebutuhan setiap orang berbeda-beda sesuai kondisi kesehatan, kebiasaan sehari-hari, serta pengobatan yang sedang dijalani.
 
 ## Prinsip Utama Pola Makan
@@ -9,8 +7,8 @@ Pengaturan pola makan yang sehat dan seimbang merupakan bagian penting dalam men
 Penyandang diabetes dianjurkan untuk memperhatikan keteraturan jadwal makan, jenis bahan makanan, serta jumlah porsi yang dikonsumsi. Bagi Anda yang menggunakan obat penurun gula darah atau insulin, ketepatan waktu dan porsi makan sangat membantu menjaga kestabilan gula darah.
 
 Beberapa anjuran pemilihan makanan dalam pedoman meliputi:
-- **Pilih karbohidrat berserat dan berindeks glikemik rendah**: Utamakan sumber karbohidrat dari sayuran, buah-buahan, biji-bijian utuh, serta kacang-kacangan dibandingkan karbohidrat olahan seperti makanan manis, roti putih, atau nasi putih berlebih.
-- **Hindari minuman manis**: Hindari minuman dengan tambahan gula termasuk jus buah bergula untuk membantu kendali gula darah dan berat badan.
+- **Pilih karbohidrat berserat dan berindeks glikemik rendah**: Utamakan sumber karbohidrat dari sayuran, buah-buahan, biji-bijian utuh, serta kacang-kacangan. Sebaliknya, makanan manis, pasta, roti putih, nasi putih, sereal rendah serat, dan kentang sebaiknya dibatasi.
+- **Hindari minuman manis**: Hindari minuman yang mengandung gula, termasuk jus buah, untuk membantu kendali gula darah dan berat badan.
 - **Penuhi kebutuhan serat dan protein**: Konsumsi serat yang cukup dari sayur, buah, serta polong-polongan membantu memperbaiki lonjakan gula darah setelah makan. Pilih sumber protein rendah lemak jenuh seperti ikan, ayam tanpa kulit, produk susu rendah lemak, serta kacang-kacangan.
 - **Batasi lemak jenuh dan garam**: Kurangi makanan tinggi lemak jenuh dan batasi asupan garam atau natrium harian, terutama bila Anda juga memiliki tekanan darah tinggi.
 

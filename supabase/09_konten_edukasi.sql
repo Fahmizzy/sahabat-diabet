@@ -3,11 +3,15 @@
 --
 -- PERHATIAN:
 -- JANGAN dijalankan sebelum docs/konten-edukasi ditinjau pembimbing.
--- Seluruh artikel dimasukkan dengan status `published = false` (BELUM TERBIT)
--- agar dapat ditinjau terlebih dahulu sebelum ditayangkan ke pasien.
+-- Seluruh artikel dimasukkan dengan status `published = false` (BELUM TERBIT).
 -- `created_at` diisi eksplisit agar urutan `created_at DESC` di halaman Edukasi
 -- menampilkan Artikel 01 di posisi paling atas hingga Artikel 10 paling bawah.
--- Skrip ini idempoten (aman dijalankan ulang tanpa menggandakan judul yang sama).
+--
+-- PENTING (Idempoten tanpa menimpa):
+-- Skrip ini TIDAK memperbarui artikel yang judulnya sudah ada di tabel.
+-- Jika Anda ingin memasukkan ulang draf yang sudah diperbarui, hapus dulu draf
+-- lama lewat blok komentar DELETE ... WHERE published = false AND title IN (...)
+-- di bagian bawah berkas ini, lalu jalankan ulang skrip ini.
 -- ==============================================================================
 
 BEGIN;
@@ -19,11 +23,9 @@ FROM (
   (
     'Mengenal Diabetes Melitus Tipe 2',
     'Dasar Diabetes',
-    $md$## Mengenal Diabetes Melitus Tipe 2
+    $md$Diabetes melitus (DM) adalah kondisi menahun ketika kadar gula atau glukosa di dalam darah meningkat. Menurut pedoman klinis nasional, peningkatan ini terjadi karena tubuh mengalami gangguan dalam menghasilkan hormon insulin, atau sel tubuh tidak dapat menggunakan insulin dengan optimal untuk mengolah glukosa sebagai sumber energi.
 
-Diabetes melitus (DM) adalah kondisi menahun ketika kadar gula atau glukosa di dalam darah meningkat. Menurut pedoman klinis nasional, peningkatan ini terjadi karena tubuh mengalami gangguan dalam menghasilkan hormon insulin, atau sel tubuh tidak dapat menggunakan insulin dengan optimal untuk mengolah glukosa sebagai sumber energi.
-
-Pada diabetes melitus tipe 2, masalah utamanya berawal dari kondisi yang disebut resistensi insulin. Seiring berjalannya waktu, kemampuan sel penghasil insulin di pankreas juga dapat menurun secara bertahap. Dahulu banyak orang mengira diabetes tipe 2 hanya muncul pada orang lanjut usia, padahal kondisi ini dapat terjadi pada berbagai kelompok usia, meskipun lebih sering dijumpai pada orang dewasa.
+Pada diabetes melitus tipe 2, masalah utamanya berawal dari kondisi yang disebut resistensi insulin. Seiring berjalannya waktu, kemampuan sel penghasil insulin di pankreas juga dapat menurun secara bertahap. Dahulu banyak orang mengira diabetes tipe 2 hanya muncul pada orang dewasa dan diabetes tipe 1 hanya pada anak-anak, padahal keduanya dapat terjadi pada semua kelompok usia.
 
 ## Faktor Risiko yang Perlu Diketahui
 
@@ -58,11 +60,9 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
   (
     'Komponen Pengelolaan Diabetes',
     'Dasar Diabetes',
-    $md$## Komponen Pengelolaan Diabetes
+    $md$Mengelola diabetes melitus tipe 2 tidak hanya bergantung pada satu langkah saja, melainkan memerlukan gabungan beberapa kebiasaan sehat dan pemantauan rutin. Dalam pedoman pelayanan klinis nasional, penatalaksanaan diabetes dilakukan secara menyeluruh sejak awal agar kendali gula darah tetap terjaga dan risiko penyulit dapat ditekan.
 
-Mengelola diabetes melitus tipe 2 tidak hanya bergantung pada satu langkah saja, melainkan memerlukan gabungan beberapa kebiasaan sehat dan pemantauan rutin. Dalam pedoman pelayanan klinis nasional, penatalaksanaan diabetes dilakukan secara menyeluruh sejak awal agar kendali gula darah tetap terjaga dan risiko penyulit dapat ditekan.
-
-## Komponen Utama Pengelolaan di Rumah
+## Beberapa Komponen Utama Pengelolaan di Rumah
 
 Setiap penyandang diabetes dianjurkan untuk menjalankan komponen pengelolaan berikut secara teratur bersama pendampingan keluarga dan tenaga kesehatan:
 
@@ -87,13 +87,11 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
   (
     'Cara Memantau Gula Darah di Rumah',
     'Pemantauan Gula Darah',
-    $md$## Cara Memantau Gula Darah di Rumah
-
-Pemantauan glukosa darah mandiri (PGDM) adalah pemeriksaan kadar gula darah menggunakan alat glukometer dengan mengambil setetes darah dari ujung jari (darah kapiler). Alat pengukur berbahan reagen kering yang banyak tersedia cukup praktis dan hasilnya dapat dipercaya selama alat dirawat dan dikalibrasi dengan baik serta digunakan sesuai petunjuk standar.
+    $md$Pemantauan glukosa darah mandiri (PGDM) adalah pemeriksaan kadar gula darah menggunakan alat glukometer dengan mengambil setetes darah dari ujung jari (darah kapiler). Alat pengukur berbahan reagen kering yang banyak tersedia cukup praktis dan hasilnya dapat dipercaya selama alat dirawat dan dikalibrasi dengan baik serta digunakan sesuai petunjuk standar.
 
 ## Siapa yang Dianjurkan Memeriksa
 
-Pedoman pelayanan klinis menganjurkan pemantauan gula darah mandiri terutama bagi pasien yang menerima terapi insulin dosis multipel atau obat pemacu sekresi insulin. Pemantauan ini juga sangat dianjurkan pada kondisi khusus seperti wanita yang merencanakan kehamilan, ibu hamil dengan kadar gula darah tinggi, pasien yang sering mengalami gula darah rendah berulang, atau pasien yang nilai HbA1c-nya belum mencapai sasaran setelah terapi.
+Pedoman pelayanan klinis menganjurkan pemantauan gula darah mandiri terutama bagi pasien yang direncanakan mendapat terapi insulin maupun pasien yang menjalani terapi insulin, termasuk pada wanita yang merencanakan kehamilan, wanita hamil dengan kadar gula darah tinggi, kejadian hipoglikemia berulang, atau pasien dengan HbA1c yang belum mencapai target setelah terapi. Pemantauan ini juga dianjurkan bagi pasien yang mendapat terapi insulin dosis multipel atau obat pemacu sekresi insulin.
 
 ## Kapan Waktu Pemeriksaan Dilakukan
 
@@ -120,9 +118,7 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
   (
     'Cara Membaca Hasil Gula Darah di Aplikasi',
     'Pemantauan Gula Darah',
-    $md$## Cara Membaca Hasil Gula Darah di Aplikasi
-
-Setelah Anda memasukkan angka hasil pemeriksaan glukometer pada menu Gula Darah, sistem akan mengelompokkan hasil tersebut secara otomatis berdasarkan tabel nilai rujukan yang tersimpan di dalam aplikasi. Pengelompokan ini dilengkapi warna dan label teks agar mudah dibaca.
+    $md$Setelah Anda memasukkan angka hasil pemeriksaan glukometer pada menu Gula Darah, sistem akan mengelompokkan hasil tersebut secara otomatis berdasarkan tabel nilai rujukan yang tersimpan di dalam aplikasi. Pengelompokan ini dilengkapi warna dan label teks agar mudah dibaca.
 
 Penting untuk diingat bahwa pengelompokan di aplikasi **bukan merupakan diagnosis medis**. Hasil ini hanya membantu Anda dan perawat melihat posisi angka gula darah Anda terhadap batas rujukan yang dipakai aplikasi.
 
@@ -156,17 +152,15 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
   (
     'Makan Sehat dan Seimbang',
     'Nutrisi & Gaya Hidup',
-    $md$## Makan Sehat dan Seimbang
-
-Pengaturan pola makan yang sehat dan seimbang merupakan bagian penting dalam menjaga kendali gula darah, berat badan, tekanan darah, dan kadar kolesterol. Dalam pedoman pelayanan klinis nasional, perencanaan makan bersifat pribadi karena kebutuhan setiap orang berbeda-beda sesuai kondisi kesehatan, kebiasaan sehari-hari, serta pengobatan yang sedang dijalani.
+    $md$Pengaturan pola makan yang sehat dan seimbang merupakan bagian penting dalam menjaga kendali gula darah, berat badan, tekanan darah, dan kadar kolesterol. Dalam pedoman pelayanan klinis nasional, perencanaan makan bersifat pribadi karena kebutuhan setiap orang berbeda-beda sesuai kondisi kesehatan, kebiasaan sehari-hari, serta pengobatan yang sedang dijalani.
 
 ## Prinsip Utama Pola Makan
 
 Penyandang diabetes dianjurkan untuk memperhatikan keteraturan jadwal makan, jenis bahan makanan, serta jumlah porsi yang dikonsumsi. Bagi Anda yang menggunakan obat penurun gula darah atau insulin, ketepatan waktu dan porsi makan sangat membantu menjaga kestabilan gula darah.
 
 Beberapa anjuran pemilihan makanan dalam pedoman meliputi:
-- **Pilih karbohidrat berserat dan berindeks glikemik rendah**: Utamakan sumber karbohidrat dari sayuran, buah-buahan, biji-bijian utuh, serta kacang-kacangan dibandingkan karbohidrat olahan seperti makanan manis, roti putih, atau nasi putih berlebih.
-- **Hindari minuman manis**: Hindari minuman dengan tambahan gula termasuk jus buah bergula untuk membantu kendali gula darah dan berat badan.
+- **Pilih karbohidrat berserat dan berindeks glikemik rendah**: Utamakan sumber karbohidrat dari sayuran, buah-buahan, biji-bijian utuh, serta kacang-kacangan. Sebaliknya, makanan manis, pasta, roti putih, nasi putih, sereal rendah serat, dan kentang sebaiknya dibatasi.
+- **Hindari minuman manis**: Hindari minuman yang mengandung gula, termasuk jus buah, untuk membantu kendali gula darah dan berat badan.
 - **Penuhi kebutuhan serat dan protein**: Konsumsi serat yang cukup dari sayur, buah, serta polong-polongan membantu memperbaiki lonjakan gula darah setelah makan. Pilih sumber protein rendah lemak jenuh seperti ikan, ayam tanpa kulit, produk susu rendah lemak, serta kacang-kacangan.
 - **Batasi lemak jenuh dan garam**: Kurangi makanan tinggi lemak jenuh dan batasi asupan garam atau natrium harian, terutama bila Anda juga memiliki tekanan darah tinggi.
 
@@ -185,11 +179,9 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
   (
     'Tetap Aktif Bergerak dengan Aman',
     'Nutrisi & Gaya Hidup',
-    $md$## Tetap Aktif Bergerak dengan Aman
+    $md$Latihan fisik yang dilakukan secara teratur sangat bermanfaat bagi penyandang diabetes melitus tipe 2. Selain menjaga kebugaran tubuh, olahraga rutin membantu menurunkan berat badan berlebih dan memperbaiki kepekaan tubuh terhadap insulin, sehingga kadar gula darah dapat lebih terkendali.
 
-Latihan fisik yang dilakukan secara teratur sangat bermanfaat bagi penyandang diabetes melitus tipe 2. Selain menjaga kebugaran tubuh, olahraga rutin membantu menurunkan berat badan berlebih dan memperbaiki kepekaan tubuh terhadap insulin, sehingga kadar gula darah dapat lebih terkendali.
-
-Perlu diingat bahwa pekerjaan rumah tangga atau aktivitas sehari-hari biasa belum termasuk ke dalam latihan jasmani yang terstruktur.
+Perlu diingat bahwa kegiatan sehari-hari biasa belum termasuk ke dalam latihan jasmani yang terstruktur.
 
 ## Anjuran Latihan Fisik Menurut Pedoman
 
@@ -197,11 +189,10 @@ Pedoman pelayanan klinis nasional menganjurkan program latihan fisik teratur den
 - **Jenis olahraga**: Latihan bersifat aerobik dengan intensitas sedang, seperti jalan cepat, bersepeda santai, jogging, atau berenang.
 - **Durasi dan frekuensi**: Dilakukan 3 hingga 5 hari dalam seminggu, masing-masing selama sekitar 30 sampai 45 menit, sehingga mencapai total sekitar **150 menit per minggu**.
 - **Jeda istirahat**: Usahakan jarak antar hari latihan tidak lebih dari 2 hari berturut-turut agar manfaatnya bagi kendali gula darah tetap terjaga.
-- **Latihan kekuatan**: Bila kondisi memungkinkan, latihan beban ringan atau *resistance training* dapat dilakukan 2 sampai 3 kali seminggu sesuai petunjuk dokter.
 
 ## Hal yang Perlu Diperhatikan Sebelum Memulai
 
-Latihan jasmani sebaiknya disesuaikan dengan usia dan tingkat kebugaran masing-masing orang. Bagi penyandang diabetes tanpa keluhan berat, aktivitas fisik intensitas ringan hingga sedang seperti berjalan cepat umumnya dapat dimulai secara bertahap. Namun, bila Anda berencana melakukan latihan berintensitas tinggi atau memiliki kondisi penyulit tertentu, pemeriksaan medis terlebih dahulu sangat diperlukan.
+Latihan jasmani sebaiknya disesuaikan dengan usia dan tingkat kebugaran masing-masing orang. Bagi penyandang diabetes tanpa keluhan berat, aktivitas fisik intensitas ringan hingga sedang seperti berjalan cepat umumnya dapat dimulai secara bertahap. Namun, bila Anda berencana melakukan latihan berintensitas tinggi atau memiliki kondisi penyulit tertentu, pemeriksaan medis terlebih dahulu sangat diperlukan. Bila ada penyulit diabetes, jenis latihan ditentukan oleh dokter.
 
 Sebelum memulai program olahraga baru atau mengubah intensitas latihan Anda, tanyakan dan konsultasikan terlebih dahulu dengan perawat atau dokter yang merawat Anda.
 
@@ -216,9 +207,7 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
   (
     'Pentingnya Minum Obat Secara Teratur',
     'Pengobatan',
-    $md$## Pentingnya Minum Obat Secara Teratur
-
-Penggunaan obat diabetes secara aman dan teratur merupakan salah satu perilaku hidup sehat utama dalam mengelola diabetes melitus. Ketika perubahan pola makan dan aktivitas fisik dilakukan bersamaan dengan pengobatan yang dianjurkan, risiko munculnya komplikasi jangka pendek maupun jangka panjang dapat ditekan.
+    $md$Penggunaan obat diabetes secara aman dan teratur merupakan salah satu perilaku hidup sehat utama dalam mengelola diabetes melitus. Ketika perubahan pola makan dan aktivitas fisik dilakukan bersamaan dengan pengobatan yang dianjurkan, risiko munculnya komplikasi jangka pendek maupun jangka panjang dapat ditekan.
 
 Pedoman pelayanan klinis juga menekankan pentingnya memahami hubungan antara asupan makanan, aktivitas fisik, serta obat yang Anda konsumsi. Jadwal makan dan aktivitas harian yang tidak seimbang dengan waktu kerja obat dapat memengaruhi kestabilan gula darah. Karena itu, ikuti selalu jadwal dan aturan minum obat yang telah ditetapkan oleh dokter atau perawat Anda.
 
@@ -244,9 +233,7 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
   (
     'Mengenali Gula Darah Rendah (Hipoglikemia)',
     'Deteksi Dini',
-    $md$## Mengenali Gula Darah Rendah (Hipoglikemia)
-
-Hipoglikemia adalah kondisi ketika kadar glukosa darah turun terlalu rendah, yaitu **kurang dari 70 mg/dL**. Penurunan kadar gula darah ini perlu diwaspadai oleh setiap penyandang diabetes karena dapat berdampak serius apabila tidak segera dikenali, terutama pada pasien lanjut usia.
+    $md$Hipoglikemia adalah kondisi ketika kadar glukosa darah turun terlalu rendah, yaitu **kurang dari 70 mg/dL**. Penurunan kadar gula darah ini perlu diwaspadai oleh setiap penyandang diabetes karena dapat berdampak serius apabila tidak segera dikenali, terutama pada pasien lanjut usia.
 
 Menurut pedoman klinis nasional, kondisi ini lebih berisiko dialami oleh pasien yang menggunakan insulin atau obat penurun gula darah golongan pemacu sekresi insulin, pasien dengan gangguan fungsi ginjal atau hati, pasien lanjut usia, riwayat lama menderita diabetes, atau pasien dengan gangguan kesadaran terhadap tanda gula darah rendah.
 
@@ -265,7 +252,7 @@ Pedoman klinis mengelompokkan gejala gula darah rendah menjadi dua kelompok utam
   - Pandangan menjadi kabur atau melihat ganda.
   - Penurunan kesadaran, kejang, hingga koma pada keadaan berat.
 
-Berdasarkan tingkat keparahannya, pedoman membagi hipoglikemia menjadi derajat 1 (glukosa darah kurang dari 70 hingga 54 mg/dL), derajat 2 (kurang dari 54 mg/dL), dan derajat 3 apabila terjadi perubahan mental atau gangguan fisik yang memerlukan bantuan orang lain.
+Berdasarkan tingkat keparahannya, pedoman membagi hipoglikemia menjadi derajat 1 (glukosa darah 54 sampai kurang dari 70 mg/dL), derajat 2 (kurang dari 54 mg/dL), dan derajat 3 apabila terjadi perubahan mental atau gangguan fisik yang memerlukan bantuan orang lain.
 
 Perlu diingat bahwa sebagian orang dapat tetap merasa bergejala meskipun kadarnya tampak normal, dan sebaliknya ada pula yang tidak merasakan gejala walau gula darahnya sudah rendah.
 
@@ -282,9 +269,7 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
   (
     'Mengenali Gula Darah Sangat Tinggi dan Keadaan Gawat',
     'Deteksi Dini',
-    $md$## Mengenali Gula Darah Sangat Tinggi dan Keadaan Gawat
-
-Kadar gula darah yang sangat tinggi dan tidak terkendali dapat memicu penyulit akut yang berbahaya bagi penyandang diabetes melitus.
+    $md$Kadar gula darah yang sangat tinggi dan tidak terkendali dapat memicu penyulit akut yang berbahaya bagi penyandang diabetes melitus.
 
 ## Gejala Klasik Hiperglikemia
 
@@ -295,7 +280,7 @@ Kadar gula darah yang sangat tinggi dan tidak terkendali dapat memicu penyulit a
 Pedoman pelayanan klinis nasional menegaskan dua kondisi penyulit akut akibat gula darah sangat tinggi yang sangat berbahaya:
 
 - **Ketoasidosis Diabetik (KAD)**: Kondisi gawat akibat kekurangan insulin berat yang disertai penumpukan asam dan zat keton di dalam darah serta dehidrasi berat.
-- **Status Hiperglikemi Hiperosmolar (SHH)**: Kondisi gawat akibat peningkatan kadar glukosa darah yang sangat tinggi disertai pengentalan darah dan kekurangan cairan berat, biasanya tanpa penumpukan asam keton yang menonjol.
+- **Status Hiperglikemi Hiperosmolar (SHH)**: Kondisi gawat ketika osmolaritas darah sangat meningkat disertai kadar glukosa sangat tinggi, tanpa tanda asidosis yang menonjol.
 
 Kedua keadaan tersebut memiliki angka kesakitan dan risiko kematian yang tinggi. Oleh karena itu, pasien dengan kecurigaan ketoasidosis diabetik maupun status hiperglikemi hiperosmolar **harus segera dirujuk dan mendapatkan perawatan di rumah sakit** agar ditangani oleh tenaga medis secara memadai.
 
@@ -310,9 +295,7 @@ Informasi ini bersifat umum dan bukan pengganti penilaian tenaga kesehatan. Bila
   (
     'Kapan Harus Menghubungi Perawat atau Layanan Darurat',
     'Deteksi Dini',
-    $md$## Kapan Harus Menghubungi Perawat atau Layanan Darurat
-
-*(Kerangka artikel — isi klinis menunggu penyusunan dan persetujuan pembimbing)*
+    $md$*(Kerangka artikel — isi klinis menunggu penyusunan dan persetujuan pembimbing)*
 
 Aplikasi SahabatDiabet dirancang untuk membantu Anda mencatat gula darah dan mengingat jadwal minum obat sehari-hari. Aplikasi ini **bukan alat diagnosis** dan **tidak menggantikan layanan gawat darurat medis**.
 
@@ -345,8 +328,22 @@ WHERE NOT EXISTS (
 );
 
 -- ------------------------------------------------------------------------------
--- BLOK OPSIONAL: TERBITKAN ARTIKEL SETELAH DITINJAU PEMBIMBING (TIDAK AKTIF)
--- Buka komentar hanya setelah seluruh materi di atas disetujui pembimbing.
+-- KUERI PENGAMAN (WAJIB DIJALANKAN SEBELUM & SESUDAH MENERBITKAN ARTIKEL)
+-- Hasil kueri ini HARUS 0 baris (tidak boleh ada penanda draf pada artikel tayang).
+-- ------------------------------------------------------------------------------
+-- SELECT title
+-- FROM public.education_articles
+-- WHERE published
+--   AND (
+--     content LIKE '%[BELUM ADA SUMBER]%'
+--     OR content LIKE '%[PERLU PERSETUJUAN%'
+--     OR content LIKE '%[DITENTUKAN%'
+--     OR content LIKE '%Kerangka artikel%'
+--   );
+
+-- ------------------------------------------------------------------------------
+-- BLOK A (TIDAK AKTIF): TERBITKAN ARTIKEL 01–07
+-- Boleh dibuka komentarnya setelah artikel 01–07 ditinjau oleh pembimbing.
 -- ------------------------------------------------------------------------------
 -- UPDATE public.education_articles
 -- SET published = true
@@ -357,11 +354,41 @@ WHERE NOT EXISTS (
 --   'Cara Membaca Hasil Gula Darah di Aplikasi',
 --   'Makan Sehat dan Seimbang',
 --   'Tetap Aktif Bergerak dengan Aman',
---   'Pentingnya Minum Obat Secara Teratur',
+--   'Pentingnya Minum Obat Secara Teratur'
+-- );
+
+-- ------------------------------------------------------------------------------
+-- BLOK B (TIDAK AKTIF): TERBITKAN ARTIKEL 08, 09, 10
+-- PERINGATAN: JANGAN dibuka sebelum seluruh penanda [BELUM ADA SUMBER],
+-- [PERLU PERSETUJUAN], [DITENTUKAN] dihapus dan isi disetujui pembimbing.
+-- ------------------------------------------------------------------------------
+-- UPDATE public.education_articles
+-- SET published = true
+-- WHERE title IN (
 --   'Mengenali Gula Darah Rendah (Hipoglikemia)',
 --   'Mengenali Gula Darah Sangat Tinggi dan Keadaan Gawat',
 --   'Kapan Harus Menghubungi Perawat atau Layanan Darurat'
 -- );
+
+-- ------------------------------------------------------------------------------
+-- BLOK OPSIONAL (TIDAK AKTIF): HAPUS DRAF UNTUK MEMASUKKAN ULANG
+-- Jalankan blok ini jika Anda memperbarui isi artikel draf, lalu jalankan ulang
+-- skrip 09_konten_edukasi.sql ini.
+-- ------------------------------------------------------------------------------
+-- DELETE FROM public.education_articles
+-- WHERE published = false
+--   AND title IN (
+--     'Mengenal Diabetes Melitus Tipe 2',
+--     'Komponen Pengelolaan Diabetes',
+--     'Cara Memantau Gula Darah di Rumah',
+--     'Cara Membaca Hasil Gula Darah di Aplikasi',
+--     'Makan Sehat dan Seimbang',
+--     'Tetap Aktif Bergerak dengan Aman',
+--     'Pentingnya Minum Obat Secara Teratur',
+--     'Mengenali Gula Darah Rendah (Hipoglikemia)',
+--     'Mengenali Gula Darah Sangat Tinggi dan Keadaan Gawat',
+--     'Kapan Harus Menghubungi Perawat atau Layanan Darurat'
+--   );
 
 -- ------------------------------------------------------------------------------
 -- BLOK OPSIONAL: HAPUS ARTIKEL CONTOH LAMA (TIDAK AKTIF)

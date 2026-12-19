@@ -1,10 +1,8 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Mengenal Diabetes Melitus Tipe 2
-
 Diabetes melitus (DM) adalah kondisi menahun ketika kadar gula atau glukosa di dalam darah meningkat. Menurut pedoman klinis nasional, peningkatan ini terjadi karena tubuh mengalami gangguan dalam menghasilkan hormon insulin, atau sel tubuh tidak dapat menggunakan insulin dengan optimal untuk mengolah glukosa sebagai sumber energi.
 
-Pada diabetes melitus tipe 2, masalah utamanya berawal dari kondisi yang disebut resistensi insulin. Seiring berjalannya waktu, kemampuan sel penghasil insulin di pankreas juga dapat menurun secara bertahap. Dahulu banyak orang mengira diabetes tipe 2 hanya muncul pada orang lanjut usia, padahal kondisi ini dapat terjadi pada berbagai kelompok usia, meskipun lebih sering dijumpai pada orang dewasa.
+Pada diabetes melitus tipe 2, masalah utamanya berawal dari kondisi yang disebut resistensi insulin. Seiring berjalannya waktu, kemampuan sel penghasil insulin di pankreas juga dapat menurun secara bertahap. Dahulu banyak orang mengira diabetes tipe 2 hanya muncul pada orang dewasa dan diabetes tipe 1 hanya pada anak-anak, padahal keduanya dapat terjadi pada semua kelompok usia.
 
 ## Faktor Risiko yang Perlu Diketahui
 

@@ -1,7 +1,5 @@
 <!-- STATUS: DRAFT, belum ditinjau pembimbing -->
 
-## Mengenali Gula Darah Sangat Tinggi dan Keadaan Gawat
-
 Kadar gula darah yang sangat tinggi dan tidak terkendali dapat memicu penyulit akut yang berbahaya bagi penyandang diabetes melitus.
 
 ## Gejala Klasik Hiperglikemia
@@ -13,7 +11,7 @@ Kadar gula darah yang sangat tinggi dan tidak terkendali dapat memicu penyulit a
 Pedoman pelayanan klinis nasional menegaskan dua kondisi penyulit akut akibat gula darah sangat tinggi yang sangat berbahaya:
 
 - **Ketoasidosis Diabetik (KAD)**: Kondisi gawat akibat kekurangan insulin berat yang disertai penumpukan asam dan zat keton di dalam darah serta dehidrasi berat.
-- **Status Hiperglikemi Hiperosmolar (SHH)**: Kondisi gawat akibat peningkatan kadar glukosa darah yang sangat tinggi disertai pengentalan darah dan kekurangan cairan berat, biasanya tanpa penumpukan asam keton yang menonjol.
+- **Status Hiperglikemi Hiperosmolar (SHH)**: Kondisi gawat ketika osmolaritas darah sangat meningkat disertai kadar glukosa sangat tinggi, tanpa tanda asidosis yang menonjol.
 
 Kedua keadaan tersebut memiliki angka kesakitan dan risiko kematian yang tinggi. Oleh karena itu, pasien dengan kecurigaan ketoasidosis diabetik maupun status hiperglikemi hiperosmolar **harus segera dirujuk dan mendapatkan perawatan di rumah sakit** agar ditangani oleh tenaga medis secara memadai.
 
