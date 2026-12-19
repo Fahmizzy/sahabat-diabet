@@ -1,10 +1,13 @@
 // src/pages/ArticleDetailPage.jsx
 // Halaman baca detail artikel edukasi dan pemutaran video
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useEducationDetail } from '../hooks/useEducation'
+import AppShell from '../components/AppShell'
+import Card from '../components/ui/Card'
+import Button from '../components/ui/Button'
+import Chip from '../components/ui/Chip'
 import ArticleContent from '../components/ArticleContent'
 import YouTubeEmbed from '../components/YouTubeEmbed'
-import BottomNavbar from '../components/BottomNavbar'
 
 function formatDate(dateString) {
   if (!dateString) return ''
@@ -25,70 +28,45 @@ function ArticleDetailPage() {
   const { article, loading, error, notFound, refetch } = useEducationDetail(id)
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 pb-28">
-      {/* Header Bar dengan Tombol Kembali */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
-        <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-          <Link
-            to="/edukasi"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-800 hover:text-emerald-950 py-2 px-1 -ml-1 rounded-xl transition min-h-[44px]"
-            aria-label="Kembali ke daftar edukasi"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2.5"
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            <span>Daftar Edukasi</span>
-          </Link>
-          <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
-            Materi Pasien
-          </span>
+    <AppShell role="patient">
+      {/* Kolom baca maksimal ~720px agar nyaman dibaca di desktop */}
+      <div className="max-w-[720px] mx-auto space-y-5">
+        <div>
+          <Button to="/edukasi" variant="secondary" pill>
+            ← Daftar Edukasi
+          </Button>
         </div>
-      </header>
 
-      <main className="max-w-md mx-auto px-4 py-5">
         {/* Status Loading */}
         {loading && (
-          <div className="py-20 text-center space-y-3">
-            <div className="inline-block w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm font-medium text-slate-600">
+          <Card className="py-16 text-center space-y-3">
+            <div className="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+            <p className="text-base font-medium text-slate-700">
               Memuat artikel...
             </p>
-          </div>
+          </Card>
         )}
 
         {/* Status Error Jaringan / Database */}
         {!loading && error && (
-          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center space-y-4 my-6 shadow-sm">
-            <p className="text-sm font-medium text-rose-800">{error}</p>
-            <button
-              type="button"
-              onClick={refetch}
-              className="min-h-[44px] px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition shadow-sm"
-            >
+          <Card className="bg-rose-50 border-rose-200 text-center space-y-4">
+            <p className="text-base font-medium text-rose-900">{error}</p>
+            <Button type="button" variant="danger" pill onClick={refetch}>
               Coba Lagi
-            </button>
-          </div>
+            </Button>
+          </Card>
         )}
 
         {/* Status Artikel Tidak Ditemukan / Tidak Published / Format UUID Salah */}
         {!loading && !error && notFound && (
-          <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4 my-6 shadow-sm">
-            <div className="w-14 h-14 mx-auto rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+          <Card className="p-8 text-center space-y-4">
+            <div className="w-14 h-14 mx-auto rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
               <svg
                 className="w-7 h-7"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -99,67 +77,61 @@ function ArticleDetailPage() {
               </svg>
             </div>
             <div>
-              <h2 className="text-lg font-black text-slate-900">
+              <h1 className="text-xl font-black text-slate-900">
                 Artikel tidak ditemukan
-              </h2>
-              <p className="text-sm text-slate-600 mt-1">
+              </h1>
+              <p className="text-base text-slate-700 mt-1">
                 Artikel yang Anda cari tidak tersedia, sudah dihapus, atau belum dipublikasikan.
               </p>
             </div>
-            <Link
-              to="/edukasi"
-              className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl transition shadow-sm"
-            >
+            <Button to="/edukasi" variant="primary" pill>
               Kembali ke Halaman Edukasi
-            </Link>
-          </div>
+            </Button>
+          </Card>
         )}
 
         {/* Konten Artikel Lengkap */}
         {!loading && !error && !notFound && article && (
-          <article className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-            {/* Metadata Artikel */}
-            <div className="space-y-2 border-b border-slate-100 pb-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  {article.category || 'Edukasi'}
-                </span>
-                {article.created_at && (
-                  <span className="text-xs text-slate-600 font-medium ml-auto">
-                    {formatDate(article.created_at)}
-                  </span>
-                )}
+          <Card padding="p-5 sm:p-8" className="space-y-6">
+            <article className="space-y-6">
+              {/* Metadata Artikel + Judul Tunggal <h1> */}
+              <div className="space-y-3 border-b border-slate-200 pb-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Chip tone="blue">{article.category || 'Edukasi'}</Chip>
+                  {article.created_at && (
+                    <span className="text-base text-slate-700 font-medium">
+                      {formatDate(article.created_at)}
+                    </span>
+                  )}
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-snug break-words">
+                  {article.title}
+                </h1>
               </div>
-              <h1 className="text-2xl font-black text-slate-900 leading-snug break-words">
-                {article.title}
-              </h1>
-            </div>
 
-            {/* Video Edukasi jika tersedia URL video */}
-            {article.video_url && (
-              <section aria-label="Video Pendukung">
-                <YouTubeEmbed url={article.video_url} />
+              {/* Video Edukasi jika tersedia URL video */}
+              {article.video_url && (
+                <section aria-label="Video Pendukung">
+                  <YouTubeEmbed url={article.video_url} />
+                </section>
+              )}
+
+              {/* Render Isi Artikel dari Markdown secara Aman */}
+              <section aria-label="Isi Artikel">
+                <ArticleContent content={article.content} />
               </section>
-            )}
 
-            {/* Render Isi Artikel dari Markdown secara Aman */}
-            <section aria-label="Isi Artikel">
-              <ArticleContent content={article.content} />
-            </section>
-
-            {/* Catatan Disclaimer Medis Wajib */}
-            <footer className="mt-8 pt-4 border-t border-slate-100">
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-600 leading-relaxed text-center">
-                Informasi ini bersifat edukasi umum dan tidak menggantikan anjuran perawat atau dokter Anda.
-              </div>
-            </footer>
-          </article>
+              {/* Catatan Disclaimer Medis Wajib */}
+              <footer className="pt-5 border-t border-slate-200">
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-2xl text-base text-blue-950 leading-relaxed text-center">
+                  Informasi ini bersifat edukasi umum dan tidak menggantikan anjuran perawat atau dokter Anda.
+                </div>
+              </footer>
+            </article>
+          </Card>
         )}
-      </main>
-
-      {/* Navigasi Bawah */}
-      <BottomNavbar />
-    </div>
+      </div>
+    </AppShell>
   )
 }
 

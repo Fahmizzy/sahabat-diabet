@@ -1,6 +1,7 @@
 // src/components/ArticleCard.jsx
 // Kartu pratinjau artikel edukasi untuk daftar edukasi
 import { Link } from 'react-router-dom'
+import Chip from './ui/Chip'
 
 /**
  * Membersihkan sintaks Markdown untuk menghasilkan teks cuplikan murni
@@ -30,7 +31,7 @@ function stripMarkdown(text, maxLength = 120) {
 }
 
 /**
- * Format tanggal ke Bahasa Indonesia (sama dengan standar Tugas 4)
+ * Format tanggal ke Bahasa Indonesia
  */
 function formatDate(dateString) {
   if (!dateString) return ''
@@ -54,63 +55,63 @@ function ArticleCard({ article }) {
   return (
     <Link
       to={`/edukasi/${id}`}
-      className="block bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition duration-150 group min-h-[44px]"
+      className="flex flex-col justify-between bg-white p-5 sm:p-6 rounded-[var(--radius-card)] border border-slate-200/80 shadow-[var(--shadow-card)] hover:shadow-md hover:border-blue-300 transition duration-150 group min-h-[44px]"
       aria-label={`Buka artikel: ${title}`}
     >
-      <div className="flex flex-wrap items-center gap-2 mb-2">
-        {/* Badge Kategori */}
-        <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-          {category || 'Edukasi'}
+      <div>
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          {/* Badge Kategori */}
+          <Chip tone="blue" className="py-0.5 px-3">
+            {category || 'Edukasi'}
+          </Chip>
+
+          {/* Badge Video bila tersedia video_url */}
+          {video_url && (
+            <Chip tone="rose" className="py-0.5 px-3">
+              <svg
+                className="w-4 h-4 shrink-0"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+              </svg>
+              <span>Video</span>
+            </Chip>
+          )}
+        </div>
+
+        {/* Judul Artikel */}
+        <h2 className="text-xl font-bold text-slate-900 group-hover:text-blue-700 transition line-clamp-2 mb-2">
+          {title}
+        </h2>
+
+        {/* Cuplikan Teks Bersih */}
+        <p className="text-base text-slate-700 leading-relaxed line-clamp-3">
+          {snippet}
+        </p>
+      </div>
+
+      {/* Footer Tanggal & Tombol Aksi Visual */}
+      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 text-base font-semibold text-blue-700 group-hover:text-blue-800">
+          <span>Baca selengkapnya</span>
+          <svg
+            className="w-4 h-4 group-hover:translate-x-1 transition-transform"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 5l7 7-7 7" />
+          </svg>
         </span>
 
-        {/* Badge Video bila tersedia video_url */}
-        {video_url && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-            <svg
-              className="w-3.5 h-3.5"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
-            </svg>
-            Video
-          </span>
-        )}
-
-        {/* Tanggal Terbit */}
         {formattedDate && (
-          <span className="text-xs text-slate-600 ml-auto font-medium">
+          <span className="text-base text-slate-600 font-medium">
             {formattedDate}
           </span>
         )}
-      </div>
-
-      {/* Judul Artikel */}
-      <h2 className="text-lg font-bold text-slate-900 group-hover:text-emerald-800 transition line-clamp-2 mb-2">
-        {title}
-      </h2>
-
-      {/* Cuplikan Teks Bersih */}
-      <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">
-        {snippet}
-      </p>
-
-      {/* Tombol Aksi Visual */}
-      <div className="mt-4 flex items-center text-sm font-semibold text-emerald-700 group-hover:text-emerald-800">
-        <span>Baca selengkapnya</span>
-        <svg
-          className="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition duration-150"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M9 5l7 7-7 7"
-          />
-        </svg>
       </div>
     </Link>
   )
