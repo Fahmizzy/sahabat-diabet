@@ -93,20 +93,20 @@ const customMarkdownComponents = {
   code: ({ inline, children }) => {
     if (inline) {
       return (
-        <code className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-sm font-mono break-words">
+        <code className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-base font-mono break-words">
           {children}
         </code>
       )
     }
     return (
-      <code className="text-slate-100 font-mono text-xs sm:text-sm">
+      <code className="text-slate-100 font-mono text-base">
         {children}
       </code>
     )
   },
   pre: ({ children }) => (
     <div className="overflow-x-auto my-4 max-w-full rounded-xl shadow-inner">
-      <pre className="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-xs sm:text-sm font-mono">
+      <pre className="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-base font-mono">
         {children}
       </pre>
     </div>
@@ -115,7 +115,7 @@ const customMarkdownComponents = {
   // Tabel dibungkus container overflow-x-auto
   table: ({ children }) => (
     <div className="overflow-x-auto my-4 max-w-full border border-slate-200 rounded-xl shadow-sm">
-      <table className="min-w-full divide-y divide-slate-200 text-sm text-left">
+      <table className="min-w-full divide-y divide-slate-200 text-base text-left">
         {children}
       </table>
     </div>

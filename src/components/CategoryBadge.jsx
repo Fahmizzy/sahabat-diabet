@@ -30,9 +30,9 @@ function CategoryBadge({ category, label, className = '' }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 text-sm font-semibold border rounded-full ${colorClasses} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 text-base font-semibold border rounded-full ${colorClasses} ${className}`}
     >
-      <span aria-hidden="true" className="text-xs leading-none">
+      <span aria-hidden="true" className="text-base leading-none">
         {symbol}
       </span>
       <span>{displayText}</span>
