@@ -2,6 +2,8 @@
 // Komponen pengelolaan catatan pemantauan perawat untuk pasien
 import { useState } from 'react'
 import { formatDateTimeIndonesian } from '../hooks/useGlucose'
+import Card from './ui/Card'
+import Button from './ui/Button'
 
 function NurseNotesList({
   notes = [],
@@ -56,20 +58,18 @@ function NurseNotesList({
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">Catatan Tindak Lanjut</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Instruksi dan catatan pemantauan yang dapat dibaca oleh pasien
-          </p>
-        </div>
+    <Card className="space-y-5">
+      <div>
+        <h2 className="text-xl font-bold text-slate-900">Catatan Tindak Lanjut</h2>
+        <p className="text-base text-slate-700 mt-1">
+          Instruksi dan catatan pemantauan yang dapat dibaca oleh pasien
+        </p>
       </div>
 
       {/* Form Tambah Catatan */}
       {onAddNote && (
-        <form onSubmit={handleSubmit} className="space-y-3 p-4 bg-slate-50 border border-slate-200 rounded-xl">
-          <label htmlFor="nurse_note_input" className="block text-sm font-semibold text-slate-800">
+        <form onSubmit={handleSubmit} className="space-y-3 p-4 bg-slate-50 border border-slate-200 rounded-2xl">
+          <label htmlFor="nurse_note_input" className="block text-base font-semibold text-slate-900">
             Tambah Catatan Baru
           </label>
           <textarea
@@ -80,36 +80,38 @@ function NurseNotesList({
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
             placeholder="Tuliskan evaluasi gula darah atau pesan penting untuk pasien..."
-            className="w-full p-3 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-slate-100"
+            className="w-full p-3.5 text-base bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-slate-100"
           />
 
-          <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-base text-slate-700">
             <span>{1000 - newNote.length} karakter tersisa</span>
-            {formError && <span className="text-rose-600 font-medium">{formError}</span>}
+            {formError && <span className="text-rose-700 font-semibold">{formError}</span>}
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            pill
             disabled={submitting || !newNote.trim()}
-            className="min-h-[44px] w-full sm:w-auto px-5 py-2.5 bg-indigo-700 hover:bg-indigo-800 disabled:bg-slate-400 text-white font-semibold text-sm rounded-xl transition duration-150 shadow-sm"
+            className="w-full sm:w-auto"
           >
             {submitting ? 'Sedang Menyimpan...' : 'Simpan Catatan'}
-          </button>
+          </Button>
         </form>
       )}
 
       {/* Pesan Error Global */}
       {error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-xl">
+        <div role="alert" className="p-4 bg-rose-50 border border-rose-200 text-rose-900 text-base rounded-2xl">
           {error}
         </div>
       )}
 
       {/* Daftar Catatan */}
       {loading ? (
-        <div className="py-8 text-center text-sm text-slate-500">Memuat catatan...</div>
+        <div className="py-8 text-center text-base text-slate-700">Memuat catatan...</div>
       ) : notes.length === 0 ? (
-        <div className="py-8 text-center bg-slate-50 border border-dashed border-slate-200 rounded-xl text-slate-500 text-sm">
+        <div className="py-8 text-center bg-slate-50 border border-dashed border-slate-300 rounded-2xl text-slate-700 text-base">
           Belum ada catatan tindak lanjut untuk pasien ini.
         </div>
       ) : (
@@ -128,24 +130,22 @@ function NurseNotesList({
             return (
               <div
                 key={item.id}
-                className="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition duration-150 space-y-2"
+                className="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5"
               >
-                <div className="flex items-center justify-between text-xs text-slate-500 border-b border-slate-100 pb-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-semibold text-slate-700">
-                      {authorLabel}
-                    </span>
-                    <span>•</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-base text-slate-700 border-b border-slate-100 pb-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-slate-900">{authorLabel}</span>
+                    <span aria-hidden="true">•</span>
                     <span>{formatDateTimeIndonesian(item.created_at)}</span>
                   </div>
 
-                  {/* Tombol Hapus: HANYA untuk catatan milik sendiri */}
+                  {/* Tombol Hapus: HANYA untuk catatan milik sendiri, minimal 44px */}
                   {isMine && onDeleteNote && (
                     <button
                       type="button"
                       disabled={isDeleting}
                       onClick={() => handleDelete(item.id)}
-                      className="text-slate-400 hover:text-rose-600 text-xs font-semibold py-1 px-2 rounded-lg hover:bg-rose-50 transition duration-150 min-h-[36px]"
+                      className="min-h-[44px] px-3.5 py-2 text-rose-700 hover:bg-rose-50 border border-rose-200 text-base font-semibold rounded-xl transition duration-150"
                     >
                       {isDeleting ? 'Menghapus...' : 'Hapus'}
                     </button>
@@ -153,7 +153,7 @@ function NurseNotesList({
                 </div>
 
                 {/* Teks Catatan sebagai teks biasa */}
-                <p className="text-sm sm:text-base text-slate-800 whitespace-pre-wrap break-words leading-relaxed">
+                <p className="text-base text-slate-800 whitespace-pre-wrap break-words leading-relaxed">
                   {item.note}
                 </p>
               </div>
@@ -161,7 +161,7 @@ function NurseNotesList({
           })}
         </div>
       )}
-    </div>
+    </Card>
   )
 }
 
