@@ -51,3 +51,32 @@ Jika menyiapkan proyek Supabase baru dari awal, jalankan berkas SQL di folder `s
 - **Celah nilai `70–79 mg/dL`**: Pada `03_seed.sql` saat ini, rentang `70–79 mg/dL` masuk kategori `"Dalam target"`, sedangkan sasaran glukosa darah preprandial kapiler pada Tabel 14 PNPK DM2 2026 (hal. 64) adalah `80–130 mg/dL`.
 - **Pertolongan pertama hipoglikemia tidak disertakan**: Artikel 08 hanya memuat pengenalan definisi, derajat, dan gejala hipoglikemia tanpa langkah pertolongan pertama.
 - **Isi artikel 10 adalah ketentuan aplikasi**: Kriteria kapan menghubungi perawat pada artikel 10 disusun sebagai ketentuan alur penggunaan aplikasi SahabatDiabet (bukan kriteria klinis terpisah dari PNPK).
+
+## Deploy ke Netlify
+
+Konfigurasi deploy tersedia di `netlify.toml` (perintah build `npm ci && npm run build`, direktori publish `dist`, Node `24`) dan `public/_redirects` (SPA fallback).
+
+### 1. Pengaturan di Netlify
+1. Hubungkan repositori GitHub ke Netlify (branch produksi: `main`).
+2. Pada **Site configuration → Environment variables**, isi **hanya** dua variabel berikut:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY` (kunci anon/publishable)
+   > **Jangan** pernah memasukkan `service_role` atau secret lain ke environment variable frontend.
+3. Deploy pertama diarahkan ke proyek **Supabase DEV**. Ketika nanti berpindah ke proyek **Supabase peserta terpisah**, cukup ganti dua environment variable di Netlify dan perbarui URL pada dashboard Supabase peserta.
+
+### 2. Pengaturan di Dashboard Supabase
+1. Buka **Authentication → URL Configuration**:
+   - **Site URL**: isi dengan domain Netlify Anda (`https://<nama-situs>.netlify.app`).
+   - **Redirect URLs**: tambahkan `https://<nama-situs>.netlify.app/**`.
+2. **Konfirmasi Email**: untuk uji pengembangan (DEV), konfirmasi email disetel **OFF**. Keputusan konfirmasi email untuk proyek peserta (ON/OFF) akan ditentukan sebelum pengujian peserta nyata.
+3. Periksa **Rate Limiting** (batas permintaan Auth) dan **Security Advisor** di dashboard Supabase.
+
+### 3. Menguji CSP di Preview Deploy
+Setelah preview deploy atau produksi Netlify aktif:
+1. Buka situs di browser, lalu buka **DevTools → Console** dan **Network**.
+2. Uji alur berikut:
+   - **Login** dan masuk ke Beranda.
+   - **Catat gula darah** dan lihat **grafik** Recharts.
+   - Buka **artikel edukasi dengan video** (`youtube-nocookie.com`).
+   - Login sebagai perawat dan buka **halaman perawat** (`/perawat`, `/perawat/pasien`).
+3. **Hasil yang diharapkan**: **0 pelanggaran CSP** (*Content Security Policy*) di Console dan semua permintaan ke Supabase maupun embed video berjalan normal.
