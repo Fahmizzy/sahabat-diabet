@@ -69,22 +69,22 @@ const CustomTooltip = ({ active, payload }) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload
     return (
-      <div className="bg-slate-900 text-white p-3 rounded-xl shadow-lg text-xs space-y-1 border border-slate-700">
-        <div className="font-bold text-sm text-emerald-400">
+      <div className="bg-slate-900 text-white p-3.5 rounded-xl shadow-lg text-base space-y-1 border border-slate-700">
+        <div className="font-bold text-base text-emerald-400">
           {data.value_mgdl} mg/dL
         </div>
-        <div className="text-slate-300 font-medium">
+        <div className="text-slate-200 font-medium">
           {data.test_type === 'preprandial' ? 'Sebelum Makan' : '1–2 Jam Setelah Makan'}
         </div>
-        <div className="text-slate-300">
+        <div className="text-slate-200">
           Kategori:{' '}
           <span className="font-semibold text-white">{data.categoryLabel}</span>
         </div>
-        <div className="text-slate-400 text-[11px]">
+        <div className="text-slate-300 text-base">
           {formatDateTimeIndonesian(data.measured_at)}
         </div>
         {data.note && (
-          <div className="text-slate-300 border-t border-slate-700 pt-1 mt-1 italic">
+          <div className="text-slate-200 border-t border-slate-700 pt-1.5 mt-1.5 italic">
             &ldquo;{data.note}&rdquo;
           </div>
         )}
@@ -147,24 +147,24 @@ function GlucoseChart({ logs = [], referenceRanges = [], loading = false }) {
   }, [logs, activeTab, referenceRanges])
 
   return (
-    <div className="w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+    <div className="w-full bg-white rounded-[var(--radius-card)] shadow-[var(--shadow-card)] border border-slate-200/80 p-5 sm:p-6">
+      <div className="flex flex-col gap-3 mb-5">
         <div>
           <h2 className="text-xl font-bold text-slate-900">Grafik Tren Gula Darah</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-base text-slate-700 mt-0.5">
             Target kendali dibaca otomatis dari pedoman resmi (PERKENI)
           </p>
         </div>
 
         {/* Tab Pemisah: Sebelum vs Setelah Makan */}
-        <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start sm:self-auto">
+        <div className="grid grid-cols-1 sm:inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-stretch sm:self-start gap-1">
           <button
             type="button"
             onClick={() => setActiveTab('preprandial')}
-            className={`min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 ${
+            className={`min-h-[44px] px-4 py-2 text-base font-semibold rounded-lg transition duration-150 ${
               activeTab === 'preprandial'
-                ? 'bg-white text-emerald-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-blue-800 shadow-xs'
+                : 'text-slate-700 hover:text-slate-900'
             }`}
           >
             Sebelum Makan (Puasa)
@@ -172,10 +172,10 @@ function GlucoseChart({ logs = [], referenceRanges = [], loading = false }) {
           <button
             type="button"
             onClick={() => setActiveTab('postprandial')}
-            className={`min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition duration-150 ${
+            className={`min-h-[44px] px-4 py-2 text-base font-semibold rounded-lg transition duration-150 ${
               activeTab === 'postprandial'
-                ? 'bg-white text-emerald-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-blue-800 shadow-xs'
+                : 'text-slate-700 hover:text-slate-900'
             }`}
           >
             1–2 Jam Setelah Makan
@@ -184,49 +184,49 @@ function GlucoseChart({ logs = [], referenceRanges = [], loading = false }) {
       </div>
 
       {/* Target Angka Sesuai Tab */}
-      <div className="mb-4 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-        <span className="font-semibold text-slate-700">Target Normal:</span>
-        <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg font-medium">
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-base">
+        <span className="font-semibold text-slate-800">Target Normal:</span>
+        <span className="px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-lg font-semibold">
           {lowerTarget} – {upperTarget} mg/dL
         </span>
-        <span className="text-slate-500 text-xs">
+        <span className="text-slate-700 text-base">
           (Batas bawah: {lowerTarget}, Batas atas: {upperTarget})
         </span>
       </div>
 
       {/* Container Grafik Responsif */}
       {loading ? (
-        <div className="py-16 text-center text-slate-400 text-sm">
+        <div className="py-16 text-center text-slate-700 text-base">
           Memuat grafik tren...
         </div>
       ) : chartData.length === 0 ? (
-        <div className="py-16 text-center bg-slate-50 border border-dashed border-slate-200 rounded-xl space-y-2">
-          <p className="text-sm font-medium text-slate-600">
+        <div className="py-16 px-4 text-center bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2">
+          <p className="text-base font-semibold text-slate-800">
             Belum ada catatan untuk{' '}
             {activeTab === 'preprandial' ? 'Sebelum Makan' : 'Setelah Makan'}.
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-base text-slate-700">
             Catatan pemeriksaan akan ditampilkan sebagai titik tren di sini.
           </p>
         </div>
       ) : (
-        <div className="w-full h-64 sm:h-80 -ml-2 sm:ml-0 overflow-hidden">
+        <div className="w-full h-64 sm:h-80 overflow-hidden">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={chartData}
-              margin={{ top: 20, right: 15, left: -15, bottom: 20 }}
+              margin={{ top: 20, right: 16, left: 0, bottom: 20 }}
             >
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
               <XAxis
                 dataKey="dateLabel"
-                stroke="#64748b"
-                tick={{ fontSize: 11 }}
+                stroke="#475569"
+                tick={{ fontSize: 14 }}
                 interval="preserveStartEnd"
               />
               <YAxis
                 domain={['auto', 'auto']}
-                stroke="#64748b"
-                tick={{ fontSize: 11 }}
+                stroke="#475569"
+                tick={{ fontSize: 14 }}
                 unit=" "
               />
               <Tooltip content={<CustomTooltip />} />
@@ -239,8 +239,8 @@ function GlucoseChart({ logs = [], referenceRanges = [], loading = false }) {
                 label={{
                   value: `Bawah (${lowerTarget})`,
                   position: 'insideBottomLeft',
-                  fill: '#059669',
-                  fontSize: 10,
+                  fill: '#065f46',
+                  fontSize: 14,
                 }}
               />
 
@@ -252,8 +252,8 @@ function GlucoseChart({ logs = [], referenceRanges = [], loading = false }) {
                 label={{
                   value: `Atas (${upperTarget})`,
                   position: 'insideTopLeft',
-                  fill: '#059669',
-                  fontSize: 10,
+                  fill: '#065f46',
+                  fontSize: 14,
                 }}
               />
 
@@ -270,8 +270,8 @@ function GlucoseChart({ logs = [], referenceRanges = [], loading = false }) {
         </div>
       )}
 
-      {/* Legenda Bentuk & Warna */}
-      <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+      {/* Legenda Bentuk & Warna (minimal 14px, pengecualian grafik) */}
+      <div className="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-center gap-4 text-sm text-slate-800">
         <div className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-3 bg-amber-500 rounded-xs" />
           <span>Rendah (Kotak Kuning/Oranye)</span>

@@ -232,7 +232,7 @@ function RegisterPage() {
                 onChange={(e) => setConsent(e.target.checked)}
                 className="mt-1 w-5 h-5 min-w-[20px] rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
               />
-              <span className="text-sm sm:text-base text-slate-700 leading-snug">
+              <span className="text-base text-slate-700 leading-snug">
                 Saya menyetujui data kesehatan saya dicatat dan dapat dilihat oleh seluruh perawat terdaftar di aplikasi ini untuk keperluan pemantauan. Data ini bersifat pribadi dan ini adalah aplikasi prototipe.
               </span>
             </label>

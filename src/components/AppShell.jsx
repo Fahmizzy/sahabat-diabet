@@ -175,7 +175,7 @@ function AppShell({ role = 'patient', children }) {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <Chip tone="blue" className="py-0.5 px-2.5 text-sm">
+              <Chip tone="blue" className="py-0.5 px-3 text-base">
                 {roleLabel}
               </Chip>
               <button
