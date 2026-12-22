@@ -36,7 +36,21 @@ const renderCustomDot = (props) => {
     )
   }
 
-  // 2. Kategori Tinggi: Simbol SEGITIGA warna merah
+  // 2. Kategori Di Bawah Target: Simbol WAJIK warna ungu
+  if (category === 'below_target') {
+    const points = `${cx},${cy - 7} ${cx + 7},${cy} ${cx},${cy + 7} ${cx - 7},${cy}`
+    return (
+      <polygon
+        key={`dot-${payload.id || cx}`}
+        points={points}
+        fill="#7c3aed"
+        stroke="#ffffff"
+        strokeWidth={2}
+      />
+    )
+  }
+
+  // 3. Kategori Tinggi: Simbol SEGITIGA warna merah
   if (category === 'high') {
     const points = `${cx},${cy - 7} ${cx - 6},${cy + 5} ${cx + 6},${cy + 5}`
     return (
@@ -114,9 +128,9 @@ function GlucoseChart({ logs = [], referenceRanges = [], loading = false }) {
       return { lowerTarget: minVal, upperTarget: upper }
     }
 
-    // Fallback default PERKENI
+    // Fallback default jika referensi belum termuat (preprandial 80–130, postprandial 70–180)
     return activeTab === 'preprandial'
-      ? { lowerTarget: 70, upperTarget: 130 }
+      ? { lowerTarget: 80, upperTarget: 130 }
       : { lowerTarget: 70, upperTarget: 180 }
   }, [referenceRanges, activeTab])
 
@@ -275,6 +289,10 @@ function GlucoseChart({ logs = [], referenceRanges = [], loading = false }) {
         <div className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-3 bg-amber-500 rounded-xs" />
           <span>Rendah (Kotak Kuning/Oranye)</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="text-violet-700 leading-none">◆</span>
+          <span>Di Bawah Target (Wajik Ungu)</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-3 bg-emerald-500 rounded-full" />

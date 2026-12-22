@@ -4,6 +4,9 @@
 import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from './useAuth'
+import { formatRangeNotation, getGlucoseCategoryMeta } from '../lib/glucoseCategories'
+
+export { formatRangeNotation }
 
 const GlucoseContext = createContext(null)
 
@@ -40,48 +43,7 @@ export function getLocalDatetimeInputValue(date = new Date()) {
   return `${year}-${month}-${day}T${hours}:${minutes}`
 }
 
-/**
- * Memformat rentang nilai menjadi notasi manusiawi.
- * - Baris terendah: "< max"
- * - Baris tertinggi: "≥ min"
- * - Baris tengah: "min sampai (max - 1)" untuk mg/dL atau "(max - 0,1)" untuk %
- * Nilai batas buatan (20, 1001, 25) tidak ditampilkan.
- * @param {Object} item - baris dari glucose_reference_ranges
- * @returns {string} notasi rentang ramah pengguna
- */
-export function formatRangeNotation(item) {
-  if (!item) return '-'
-  const { category, min_value, max_value, unit, purpose } = item
-  const numMin = Number(min_value)
-  const numMax = Number(max_value)
-  const isPercent = unit === '%'
-
-  // Format angka dengan koma desimal untuk persen
-  const formatNum = (val) => {
-    if (isPercent) {
-      return val.toFixed(1).replace('.', ',')
-    }
-    return Math.round(val).toString()
-  }
-
-  // Kategori terendah: 'low' pada target kendali, atau 'normal' pada kriteria diagnosis
-  const isLowest = category === 'low' || (purpose === 'diagnostic' && category === 'normal')
-  // Kategori tertinggi: 'high' pada target kendali, atau 'dm' pada kriteria diagnosis
-  const isHighest = category === 'high' || category === 'dm'
-
-  if (isLowest) {
-    return `< ${formatNum(numMax)} ${unit}`
-  }
-
-  if (isHighest) {
-    return `≥ ${formatNum(numMin)} ${unit}`
-  }
-
-  // Baris tengah: kurangi batas atas dengan 1 (mg/dL) atau 0.1 (%)
-  const subtractor = isPercent ? 0.1 : 1
-  const upperBoundary = numMax - subtractor
-  return `${formatNum(numMin)} sampai ${formatNum(upperBoundary)} ${unit}`
-}
+// (formatRangeNotation dipindahkan ke src/lib/glucoseCategories.js dan di-reexport di atas)
 
 export function GlucoseProvider({ children }) {
   const { user } = useAuth()
@@ -178,15 +140,11 @@ export function GlucoseProvider({ children }) {
         }
       }
 
-      // Fallback label ramah jika referensi belum terisi
-      const fallbackLabels = {
-        low: 'Rendah, waspada hipoglikemia',
-        normal: 'Dalam target',
-        high: 'Di atas target',
-      }
+      // Fallback label ramah jika referensi belum terisi (termasuk below_target)
+      const fallbackMeta = getGlucoseCategoryMeta(category, null, 'Belum terklasifikasi')
       return {
-        label: fallbackLabels[category] || category || 'Belum terklasifikasi',
-        category: category || 'normal',
+        label: fallbackMeta.label,
+        category: category || 'neutral',
       }
     },
     [referenceRanges]

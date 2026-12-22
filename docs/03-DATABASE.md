@@ -57,7 +57,7 @@ Nilai rujukan glukosa darah resmi (target kendali harian & kriteria diagnosis).
 | test_type | text | `preprandial`, `postprandial`, `gdp`, `gd2pp`, `hba1c` |
 | unit | text | `mg/dL` atau `%` |
 | purpose | text | `control_target` (target kendali) atau `diagnostic` (kriteria diagnosis) |
-| category | text | `low`, `normal`, `high`, `prediabetes`, `dm` |
+| category | text | `low`, `below_target`, `normal`, `high`, `prediabetes`, `dm` (`below_target` khusus `preprandial` 70–79 mg/dL) |
 | min_value | numeric | Batas bawah (inklusif: `>= min_value`) |
 | max_value | numeric | Batas atas (eksklusif: `< max_value`) |
 | label | text | Label deskriptif hasil pemeriksaan |
@@ -86,7 +86,7 @@ Catatan pemeriksaan glukosa mandiri pasien.
 | value_mgdl | integer | Nilai glukosa (CHECK: 20 .. 1000 mg/dL) |
 | test_type | text | `preprandial` (sebelum makan) / `postprandial` (setelah makan) |
 | measured_at | timestamptz | Waktu pengukuran (default now()) |
-| category | text | `low` / `normal` / `high` (dihitung otomatis oleh trigger) |
+| category | text | `low` / `below_target` / `normal` / `high` (dihitung otomatis oleh trigger; `below_target` hanya untuk `preprandial` 70–79 mg/dL) |
 | note | text | Catatan kondisi fisik/makanan opsional |
 | created_at | timestamptz | default now() |
 
@@ -171,7 +171,7 @@ Catatan tindak lanjut dan perkembangan kondisi dari perawat (seluruh perawat dap
 View ringkasan pasien (`role = 'patient'`) untuk dashboard dan daftar pasien perawat. Menghitung `risk_level`, `priority_weight`, dan `missed_dose_count_3d` (jumlah dosis terlewat dalam jendela bergulir 72 jam di zona `Asia/Jakarta`) langsung di database.
 - Kolom: `patient_id`, `full_name`, `last_value`, `last_test_type`, `last_category`, `last_measured_at`, `risk_level`, `priority_weight`, `missed_dose_count_3d`.
 - Hak akses: `REVOKE ALL` dari `PUBLIC`, `anon`, dan `authenticated`; `GRANT SELECT` ke `authenticated`. Karena `security_invoker = true`, pasien hanya melihat baris miliknya sendiri dan perawat melihat seluruh pasien.
-- Urutan evaluasi `risk_level`: (1) `last_measured_at` kosong atau > 3 hari lalu → `no_data` (bobot 3); (2) `last_category = 'low'` → `high` (bobot 1); (3) `last_category = 'high'` atau 2 dari 3 terakhir `'high'` → `attention` (bobot 2); (4) selainnya → `none` (bobot 4). `missed_dose_count_3d` menjadi penanda tambahan tanpa mengubah `priority_weight`.
+- Urutan evaluasi `risk_level`: (1) `last_measured_at` kosong atau > 3 hari lalu → `no_data` (bobot 3); (2) `last_category = 'low'` → `high` (bobot 1); (3) `last_category = 'high'` atau 2 dari 3 terakhir `'high'` → `attention` (bobot 2); (4) selainnya (termasuk `'below_target'`) → `none` (bobot 4). `missed_dose_count_3d` menjadi penanda tambahan tanpa mengubah `priority_weight`. *(Catatan terbuka untuk pembimbing: apakah `below_target` perlu masuk hitungan risiko atau tetap informatif.)*
 
 ---
 

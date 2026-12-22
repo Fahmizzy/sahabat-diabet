@@ -208,7 +208,7 @@ function GlucoseForm() {
               }`}
             >
               <div className="font-semibold text-base">Sebelum Makan / Puasa</div>
-              <div className="text-base text-slate-700 mt-0.5">Preprandial (target 70–130)</div>
+              <div className="text-base text-slate-700 mt-0.5">Preprandial (target 80–130)</div>
             </button>
 
             <button

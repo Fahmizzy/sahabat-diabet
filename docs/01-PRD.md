@@ -14,7 +14,7 @@ Membantu pasien diabetes melitus menjalani pemantauan mandiri di rumah dengan me
 
 ### F1. Pencatatan kadar gula darah mandiri
 - Pasien mengisi nilai gula darah (mg/dL), jenis pemeriksaan (sebelum makan / puasa dan 1 sampai 2 jam setelah makan), tanggal dan jam, catatan opsional.
-- Sistem otomatis menampilkan kategori (rendah / normal / tinggi) berdasarkan **tabel nilai normal** dengan warna dan label.
+- Sistem otomatis menampilkan kategori (rendah / di bawah target [khusus sebelum makan 70–79 mg/dL] / dalam target / di atas target) berdasarkan **tabel nilai normal** dengan warna, simbol bentuk, dan label.
 - Riwayat dalam bentuk daftar dan grafik tren.
 - Tabel nilai normal dapat dilihat pasien di halaman tersendiri.
 
