@@ -319,14 +319,17 @@ DECLARE
   v_local_date date;
   v_hhmm text;
 BEGIN
+  -- 1. Pastikan due_at adalah titik menit penuh (detik & mikrodetik = 0)
   IF date_trunc('minute', NEW.due_at) <> NEW.due_at THEN
     RAISE EXCEPTION 'due_at harus berada pada titik menit penuh.';
   END IF;
 
+  -- 2. Batasi pencatatan mundur maksimal 4 hari ke belakang
   IF NEW.due_at < (now() - interval '4 days') THEN
     RAISE EXCEPTION 'Tidak dapat mencatat dosis yang sudah lewat lebih dari 4 hari.';
   END IF;
 
+  -- 3. Ambil jadwal induk dan pastikan milik pasien yang sama
   SELECT id, patient_id, times, start_date, end_date, created_at, stopped_at
   INTO v_sched
   FROM public.medication_schedules
@@ -337,27 +340,33 @@ BEGIN
     RAISE EXCEPTION 'Jadwal obat tidak ditemukan untuk pasien ini.';
   END IF;
 
+  -- 4. Dosis tidak boleh lebih awal dari waktu pembuatan jadwal
   IF NEW.due_at <= v_sched.created_at THEN
     RAISE EXCEPTION 'Dosis tidak valid karena lebih awal dari waktu pembuatan jadwal.';
   END IF;
 
+  -- 5. Dosis tidak boleh dicatat jika jadwal sudah dihentikan sebelum due_at
   IF v_sched.stopped_at IS NOT NULL AND NEW.due_at >= v_sched.stopped_at THEN
     RAISE EXCEPTION 'Jadwal obat sudah dihentikan sebelum waktu dosis ini.';
   END IF;
 
+  -- 6. Konversi due_at ke zona waktu tetap Asia/Jakarta (UTC+7)
   v_local_ts := NEW.due_at AT TIME ZONE 'Asia/Jakarta';
   v_local_date := v_local_ts::date;
   v_hhmm := to_char(v_local_ts, 'HH24:MI');
 
+  -- 7. Pastikan tanggal lokal masuk rentang start_date .. end_date (inklusif)
   IF v_local_date < v_sched.start_date
      OR (v_sched.end_date IS NOT NULL AND v_local_date > v_sched.end_date) THEN
     RAISE EXCEPTION 'Tanggal dosis berada di luar rentang tanggal aktif jadwal.';
   END IF;
 
+  -- 8. Pastikan jam-menit lokal cocok dengan salah satu jam pada jadwal
   IF NOT (v_hhmm = ANY(v_sched.times)) THEN
     RAISE EXCEPTION 'Jam dosis (%) tidak terdaftar pada jadwal obat.', v_hhmm;
   END IF;
 
+  -- 9. Selalu timpa done_at dan status dari waktu server
   NEW.done_at := now();
   NEW.status := 'done';
 
