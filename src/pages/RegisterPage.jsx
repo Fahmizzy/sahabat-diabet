@@ -1,8 +1,11 @@
 // src/pages/RegisterPage.jsx
 // Halaman pendaftaran pasien baru (/daftar)
+// Memakai AuthLayout yang sama dengan LoginPage; tanpa pilihan peran (otomatis 'patient')
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth, getHomePath } from '../hooks/useAuth'
+import AuthLayout from '../components/AuthLayout'
+import Button from '../components/ui/Button'
 
 function RegisterPage() {
   const { user, profile, loading, signUp } = useAuth()
@@ -13,6 +16,8 @@ function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [consent, setConsent] = useState(false)
 
   const [submitting, setSubmitting] = useState(false)
@@ -83,185 +88,224 @@ function RegisterPage() {
   // Tampilan pemberitahuan jika pendaftaran butuh konfirmasi email
   if (confirmationNotice) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4 bg-slate-50">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center">
-          <div className="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
-            ✉️
+      <AuthLayout
+        title="Pendaftaran Berhasil!"
+        subtitle="Satu langkah lagi sebelum masuk ke aplikasi."
+      >
+        <div className="py-4 text-center space-y-5">
+          <div
+            aria-hidden="true"
+            className="w-16 h-16 bg-blue-50 border border-blue-200 text-blue-700 rounded-full flex items-center justify-center mx-auto text-2xl font-bold"
+          >
+            ✓
           </div>
-          <h1 className="text-xl font-bold text-slate-900 mb-2">
-            Pendaftaran Berhasil!
-          </h1>
-          <p className="text-base text-slate-600 mb-6">
+          <p className="text-base text-slate-800 leading-relaxed">
             Cek email Anda untuk konfirmasi pendaftaran sebelum masuk ke aplikasi.
           </p>
-          <Link
-            to="/login"
-            className="inline-flex items-center justify-center w-full min-h-[44px] px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-base rounded-xl transition duration-150"
-          >
+          <Button to="/login" variant="primary" pill fullWidth>
             Menuju Halaman Masuk
-          </Link>
+          </Button>
         </div>
-      </main>
+      </AuthLayout>
     )
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4 bg-slate-50">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-        {/* Header Identitas Aplikasi */}
-        <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-slate-900">
-            Daftar Pasien Baru
-          </h1>
-          <p className="text-base text-slate-500 mt-1">
-            SahabatDiabet — Self-Monitoring Diabetes Melitus
-          </p>
+    <AuthLayout
+      title="Daftar"
+      subtitle="Buat akun pasien baru untuk mulai memantau kesehatan Anda."
+    >
+      {/* Banner Pesan Error (warna + ikon + teks) */}
+      {errorMessage && (
+        <div
+          role="alert"
+          className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 text-base flex items-start gap-2.5"
+        >
+          <span aria-hidden="true" className="font-bold shrink-0">▲</span>
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {/* Form Pendaftaran */}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label
+            htmlFor="fullName"
+            className="block text-base font-semibold text-slate-900 mb-1.5"
+          >
+            Nama Lengkap <span className="text-rose-600">*</span>
+          </label>
+          <input
+            id="fullName"
+            type="text"
+            required
+            autoComplete="name"
+            disabled={submitting}
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="contoh: Budi Santoso"
+            className="w-full min-h-[44px] px-4 py-2.5 text-base text-slate-900 bg-white border border-slate-300 rounded-[var(--radius-btn)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600 disabled:bg-slate-100"
+          />
         </div>
 
-        {/* Banner Pesan Error */}
-        {errorMessage && (
-          <div
-            role="alert"
-            className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-base"
+        <div>
+          <label
+            htmlFor="phone"
+            className="block text-base font-semibold text-slate-900 mb-1.5"
           >
-            {errorMessage}
-          </div>
-        )}
+            Nomor HP / WhatsApp
+          </label>
+          <input
+            id="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            disabled={submitting}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="contoh: 081234567890"
+            className="w-full min-h-[44px] px-4 py-2.5 text-base text-slate-900 bg-white border border-slate-300 rounded-[var(--radius-btn)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600 disabled:bg-slate-100"
+          />
+        </div>
 
-        {/* Form Pendaftaran */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label
-              htmlFor="fullName"
-              className="block text-base font-medium text-slate-700 mb-1"
-            >
-              Nama Lengkap <span className="text-rose-500">*</span>
-            </label>
-            <input
-              id="fullName"
-              type="text"
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="contoh: Budi Santoso"
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-            />
-          </div>
+        <div>
+          <label
+            htmlFor="email"
+            className="block text-base font-semibold text-slate-900 mb-1.5"
+          >
+            Alamat Email <span className="text-rose-600">*</span>
+          </label>
+          <input
+            id="email"
+            type="email"
+            inputMode="email"
+            required
+            autoComplete="email"
+            disabled={submitting}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="nama@email.com"
+            className="w-full min-h-[44px] px-4 py-2.5 text-base text-slate-900 bg-white border border-slate-300 rounded-[var(--radius-btn)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600 disabled:bg-slate-100"
+          />
+        </div>
 
-          <div>
-            <label
-              htmlFor="phone"
-              className="block text-base font-medium text-slate-700 mb-1"
-            >
-              Nomor HP / WhatsApp
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="contoh: 081234567890"
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-base font-medium text-slate-700 mb-1"
-            >
-              Alamat Email <span className="text-rose-500">*</span>
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@email.com"
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-base font-medium text-slate-700 mb-1"
-            >
-              Kata Sandi <span className="text-rose-500">*</span>
-            </label>
+        <div>
+          <label
+            htmlFor="password"
+            className="block text-base font-semibold text-slate-900 mb-1.5"
+          >
+            Kata Sandi <span className="text-rose-600">*</span>
+          </label>
+          <div className="relative flex items-center">
             <input
               id="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               required
               autoComplete="new-password"
+              disabled={submitting}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full min-h-[44px] pl-4 pr-28 py-2.5 text-base text-slate-900 bg-white border border-slate-300 rounded-[var(--radius-btn)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600 disabled:bg-slate-100"
             />
-          </div>
-
-          <div>
-            <label
-              htmlFor="confirmPassword"
-              className="block text-base font-medium text-slate-700 mb-1"
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-pressed={showPassword}
+              aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+              className="absolute right-1.5 min-h-[44px] px-3 text-base font-semibold text-blue-700 hover:text-blue-900 hover:bg-blue-50 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
-              Ulangi Kata Sandi <span className="text-rose-500">*</span>
-            </label>
+              {showPassword ? 'Sembunyikan' : 'Tampilkan'}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="confirmPassword"
+            className="block text-base font-semibold text-slate-900 mb-1.5"
+          >
+            Ulangi Kata Sandi <span className="text-rose-600">*</span>
+          </label>
+          <div className="relative flex items-center">
             <input
               id="confirmPassword"
-              type="password"
+              type={showConfirmPassword ? 'text' : 'password'}
               required
               autoComplete="new-password"
+              disabled={submitting}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Masukkan kata sandi yang sama"
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full min-h-[44px] pl-4 pr-28 py-2.5 text-base text-slate-900 bg-white border border-slate-300 rounded-[var(--radius-btn)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600 disabled:bg-slate-100"
             />
-          </div>
-
-          {/* Checkbox Persetujuan (Consent) Data Kesehatan — WAJIB */}
-          <div className="pt-2">
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                required
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-                className="mt-1 w-5 h-5 min-w-[20px] rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
-              />
-              <span className="text-base text-slate-700 leading-snug">
-                Saya menyetujui data kesehatan saya dicatat dan dapat dilihat oleh seluruh perawat terdaftar di aplikasi ini untuk keperluan pemantauan. Data ini bersifat pribadi dan ini adalah aplikasi prototipe.
-              </span>
-            </label>
-          </div>
-
-          {/* Tombol Kirim Pendaftaran */}
-          <div className="pt-2">
             <button
-              type="submit"
-              disabled={submitting}
-              className="w-full min-h-[44px] px-4 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white font-medium text-base rounded-xl transition duration-150 shadow-sm"
+              type="button"
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+              aria-pressed={showConfirmPassword}
+              aria-label={
+                showConfirmPassword ? 'Sembunyikan konfirmasi kata sandi' : 'Tampilkan konfirmasi kata sandi'
+              }
+              className="absolute right-1.5 min-h-[44px] px-3 text-base font-semibold text-blue-700 hover:text-blue-900 hover:bg-blue-50 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
-              {submitting ? 'Sedang Mendaftarkan...' : 'Daftar Sekarang'}
+              {showConfirmPassword ? 'Sembunyikan' : 'Tampilkan'}
             </button>
           </div>
-        </form>
+        </div>
 
-        {/* Tautan ke Halaman Masuk */}
-        <p className="mt-6 text-center text-base text-slate-600">
-          Sudah memiliki akun?{' '}
-          <Link
-            to="/login"
-            className="text-emerald-700 hover:text-emerald-800 font-semibold underline underline-offset-2"
+        {/* Checkbox Persetujuan (Consent) Data Kesehatan — WAJIB */}
+        <div className="pt-2">
+          <label className="flex items-start gap-3 cursor-pointer min-h-[44px] py-1">
+            <input
+              type="checkbox"
+              required
+              disabled={submitting}
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              className="mt-1 w-6 h-6 min-w-[24px] rounded accent-blue-600 text-blue-600 focus:ring-blue-600 border-slate-300"
+            />
+            <span className="text-base text-slate-800 leading-snug">
+              Saya menyetujui data kesehatan saya dicatat dan dapat dilihat oleh seluruh perawat terdaftar di aplikasi ini untuk keperluan pemantauan. Data ini bersifat pribadi dan ini adalah aplikasi prototipe.
+            </span>
+          </label>
+        </div>
+
+        {/* Tombol Kirim Pendaftaran */}
+        <div className="pt-2">
+          <Button
+            type="submit"
+            variant="primary"
+            pill
+            fullWidth
+            disabled={submitting}
+            className="focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
           >
-            Masuk di sini
-          </Link>
-        </p>
-      </div>
-    </main>
+            {submitting ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"
+                />
+                <span>Sedang Mendaftarkan...</span>
+              </>
+            ) : (
+              'Daftar Sekarang'
+            )}
+          </Button>
+        </div>
+      </form>
+
+      {/* Tautan ke Halaman Masuk */}
+      <p className="mt-6 text-center text-base text-slate-700">
+        Sudah punya akun?{' '}
+        <Link
+          to="/login"
+          className="inline-flex items-center min-h-[44px] px-1 text-blue-700 hover:text-blue-900 font-bold underline underline-offset-4 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+        >
+          Masuk
+        </Link>
+      </p>
+    </AuthLayout>
   )
 }
 
