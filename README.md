@@ -37,18 +37,14 @@ SahabatDiabet adalah prototipe aplikasi web *self-monitoring* diabetes melitus d
 
 Jika menyiapkan proyek Supabase baru dari awal, jalankan berkas SQL di folder `supabase/` secara berurutan di SQL Editor:
 
-1. `supabase/01_schema.sql` — skema tabel, fungsi, trigger, dan view.
-2. `supabase/02_rls.sql` — kebijakan Row Level Security (RLS) dan pembatasan hak kolom.
-3. `supabase/03_seed.sql` — data awal nilai rujukan dan kontak darurat contoh.
-4. `supabase/05_perubahan_lingkup.sql` — migrasi perubahan lingkup ke *self-monitoring* diabetes melitus.
-5. `supabase/06_akses_perawat_setara.sql` — migrasi model akses perawat setara dan view `v_patient_overview`.
-6. `supabase/07_jadwal_obat.sql` — migrasi jadwal minum obat, trigger validasi `schedule_logs`, dan kolom `missed_dose_count_3d`.
-7. `supabase/08_sumber_rujukan_rendah.sql` — pembaruan sumber rujukan kategori rendah (`PNPK DM2 2026`).
-8. `supabase/09_konten_edukasi.sql` — memasukkan artikel edukasi 01–10 sebagai draf (`published = false`), lalu jalankan **Blok A** di dalam berkas ini untuk menerbitkan artikel 01–07.
-9. `supabase/10_terbitkan_artikel_08_10.sql` — memperbarui isi final dan menerbitkan artikel 08–10.
+1. `supabase/01_schema.sql` — skema tabel, indeks, fungsi, trigger, pembatasan kolom, dan view versi akhir.
+2. `supabase/02_rls.sql` — kebijakan Row Level Security (RLS) versi akhir untuk seluruh tabel.
+3. `supabase/03_seed.sql` — data awal nilai rujukan (sudah memakai sumber PNPK DM2 2026) dan kontak darurat contoh (tanpa artikel contoh).
+4. `supabase/09_konten_edukasi.sql` — memasukkan artikel edukasi 01–10 sebagai draf (`published = false`), lalu jalankan **Blok A** di dalam berkas ini untuk menerbitkan artikel 01–07.
+5. `supabase/10_terbitkan_artikel_08_10.sql` — memperbarui isi final dan menerbitkan artikel 08–10.
 
 > **Catatan Penting:**
-> - `01_schema.sql` dan `02_rls.sql` adalah berkas skema dan RLS awal (yang pada repo ini sudah disinkronkan dengan hasil akhir), sedangkan `05`–`07` adalah berkas migrasi di atasnya.
+> - Berkas `05_perubahan_lingkup.sql`, `06_akses_perawat_setara.sql`, `07_jadwal_obat.sql`, dan `08_sumber_rujukan_rendah.sql` adalah **migrasi historis** untuk database **dev** yang sudah berjalan dan **TIDAK dijalankan** pada database baru (khususnya `06_akses_perawat_setara.sql` akan gagal pada view `v_patient_overview` karena `01_schema.sql` sudah sinkron dengan versi akhir).
 > - `supabase/04_rls_test.md` adalah panduan uji manual RLS (bukan skrip SQL yang dijalankan).
 > - Folder `supabase/dev/` dan `supabase/local/` **tidak dijalankan** sebagai bagian dari setup standar database baru.
 > - Setelah seluruh berkas selesai dijalankan, **bandingkan jumlah tabel, view, policy, trigger, dan fungsi** pada database baru dengan proyek **dev** untuk memastikan strukturnya identik.
