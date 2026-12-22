@@ -64,7 +64,9 @@ export function mapPatientRisk(overviewRow) {
 
     case RISK_LEVELS.NONE:
     default:
-      // PENTING: Menggunakan label "Tidak ada penanda" dan bukan kata "aman"
+      // PENTING: Menggunakan label "Tidak ada penanda" dan bukan kata "aman".
+      // Catatan: kategori glukosa 'below_target' (70–79 preprandial) dan kategori
+      // tidak dikenal tidak dihitung sebagai 'low'/'high' dan jatuh aman ke sini.
       return {
         level: RISK_LEVELS.NONE,
         label: 'Tidak ada penanda',

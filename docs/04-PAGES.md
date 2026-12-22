@@ -38,10 +38,11 @@
 4. **Keadaan darurat:** tombol Darurat di semua halaman pasien → telepon/WhatsApp.
 
 ## Kode warna kategori
-- Rendah: kuning/oranye
-- Normal: hijau
-- Tinggi: merah
-Selalu sertakan teks label (jangan hanya warna) agar mudah dibaca.
+- Rendah (`low`, `< 70 mg/dL`): kuning/oranye + simbol `■` ("Rendah, waspada hipoglikemia")
+- Di bawah target (`below_target`, khusus sebelum makan `70–79 mg/dL`): ungu + simbol `◆` ("Di bawah target")
+- Dalam target (`normal`, sebelum makan `80–130 mg/dL`, setelah makan `70–179 mg/dL`): hijau + simbol `●` ("Dalam target")
+- Di atas target (`high`, sebelum makan `≥ 131 mg/dL`, setelah makan `≥ 180 mg/dL`): merah + simbol `▲` ("Di atas target")
+Selalu sertakan teks label dan simbol (jangan hanya warna) agar mudah dibaca.
 
 ## Aturan UI
 - Mobile-first, tombol minimal 44px, font dasar ≥ 16px.
